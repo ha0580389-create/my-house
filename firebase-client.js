@@ -44,7 +44,15 @@ try {
   console.warn("Menzely: browser persistence unavailable; Firebase default persistence will be used.", error);
 }
 
+const authReady = new Promise((resolve) => {
+  const unsubscribe = onAuthStateChanged(auth, (user) => {
+    unsubscribe();
+    resolve(user);
+  });
+});
+
 const api = {
+  authReady,
   app: firebaseApp,
   auth,
   db,
