@@ -44,12 +44,31 @@ try {
   console.warn("Menzely: browser persistence unavailable; Firebase default persistence will be used.", error);
 }
 
-// Account sessions last 30 days from the last successful sign-in on this device.
-const SESSION_DURATION_MS = 30 * 24 * 60 * 60 * 1000;
+// Account sessions last three days from the last successful sign-in on this device.
+const SESSION_DURATION_MS = 3 * 24 * 60 * 60 * 1000;
+const SESSION_POLICY_VERSION = "3-days-v1";
 const SESSION_EXPIRY_PREFIX = "menzely_session_expires_";
+const SESSION_VERSION_PREFIX = "menzely_session_version_";
+const LAST_LOGIN_EMAIL_KEY = "menzely_last_email";
+const REQUIRE_LOGIN_AFTER_EXPIRY_KEY = "menzely_require_login_after_expiry";
 
 function sessionExpiryKey(user) {
   return SESSION_EXPIRY_PREFIX + user.uid;
+}
+
+function sessionVersionKey(user) {
+  return SESSION_VERSION_PREFIX + user.uid;
+}
+
+function readSessionVersion(user) {
+  try { return localStorage.getItem(sessionVersionKey(user)) || ""; } catch (_) { return ""; }
+}
+
+function markLoginRequiredAfterExpiry(user) {
+  try {
+    if (user && user.email) localStorage.setItem(LAST_LOGIN_EMAIL_KEY, user.email);
+    localStorage.setItem(REQUIRE_LOGIN_AFTER_EXPIRY_KEY, "1");
+  } catch (_) {}
 }
 
 function readSessionExpiry(user) {
@@ -70,23 +89,32 @@ function writeSessionExpiry(user, expiresAt) {
 
 function clearSessionExpiry(user) {
   if (!user) return;
-  try { localStorage.removeItem(sessionExpiryKey(user)); } catch (_) {}
+  try {
+    localStorage.removeItem(sessionExpiryKey(user));
+    localStorage.removeItem(sessionVersionKey(user));
+  } catch (_) {}
 }
 
 function beginUserSession(user) {
   if (!user) return;
   writeSessionExpiry(user, Date.now() + SESSION_DURATION_MS);
+  try {
+    localStorage.setItem(sessionVersionKey(user), SESSION_POLICY_VERSION);
+    if (user.email) localStorage.setItem(LAST_LOGIN_EMAIL_KEY, user.email);
+    localStorage.removeItem(REQUIRE_LOGIN_AFTER_EXPIRY_KEY);
+  } catch (_) {}
 }
 
 async function validateRestoredUser(user) {
   if (!user) return null;
   let expiresAt = readSessionExpiry(user);
-  // Existing signed-in users receive one fresh period when this policy is introduced.
-  if (!expiresAt) {
+  // Migrate previous session records to the new three-day policy exactly once.
+  if (readSessionVersion(user) !== SESSION_POLICY_VERSION || !expiresAt) {
     beginUserSession(user);
     expiresAt = readSessionExpiry(user);
   }
   if (expiresAt && Date.now() >= expiresAt) {
+    markLoginRequiredAfterExpiry(user);
     clearSessionExpiry(user);
     try { await signOut(auth); } catch (error) {
       console.warn("Menzely: could not complete expired-session sign out.", error);
@@ -117,6 +145,7 @@ async function checkActiveSession() {
   }
   if (Date.now() < expiresAt) return;
 
+  markLoginRequiredAfterExpiry(user);
   clearSessionExpiry(user);
   if (sessionMonitor) {
     clearInterval(sessionMonitor);
@@ -188,6 +217,7 @@ const api = {
 
   async signOut() {
     clearSessionExpiry(auth.currentUser);
+    try { localStorage.removeItem(REQUIRE_LOGIN_AFTER_EXPIRY_KEY); } catch (_) {}
     await signOut(auth);
   },
 
