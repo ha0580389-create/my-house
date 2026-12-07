@@ -5,6 +5,7 @@ import {
   browserLocalPersistence,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
+  sendPasswordResetEmail,
   signOut,
   updateProfile,
   onAuthStateChanged
@@ -16,6 +17,9 @@ import {
   getDoc,
   addDoc,
   collection,
+  query,
+  where,
+  getDocs,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
@@ -79,8 +83,20 @@ const api = {
     return credential.user;
   },
 
+  async resetPassword(email) {
+    await sendPasswordResetEmail(auth, email.trim());
+  },
+
   async signOut() {
     await signOut(auth);
+  },
+
+  async getMyReservations() {
+    const user = auth.currentUser;
+    if (!user) return [];
+    const requests = query(collection(db, "reservations"), where("uid", "==", user.uid));
+    const snapshot = await getDocs(requests);
+    return snapshot.docs.map((item) => ({ id: item.id, ...item.data() }));
   },
 
   async getProfile(userId) {
