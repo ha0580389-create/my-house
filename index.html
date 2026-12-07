@@ -34,26 +34,6 @@ for (const [name, payload] of Object.entries(encodedPages)) {
   frames[name] = frame;
 }
 let current = '';
-function navigateTo(name, updateAddress = true) {
-  if (!frames[name]) name = 'home';
-  current = name;
-  for (const [key, frame] of Object.entries(frames)) {
-    frame.classList.toggle('active', key === name);
-    if (key === name) {
-      try { frame.contentWindow.postMessage({type:'menzely-screen', screen:name}, '*'); } catch (_) {}
-    }
-  }
-  if (updateAddress && location.hash !== '#' + name) history.pushState({screen:name}, '', '#' + name);
-}
-window.navigateTo = navigateTo;
-window.addEventListener('hashchange', () => {
-  const requested = location.hash.slice(1);
-  navigateTo(frames[requested] ? requested : 'welcome', false);
-});
-window.addEventListener('popstate', () => {
-  const requested = location.hash.slice(1);
-  navigateTo(frames[requested] ? requested : 'welcome', false);
-});
 let firebaseApi = null;
 let appBooted = false;
 
