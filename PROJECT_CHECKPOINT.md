@@ -147,7 +147,9 @@
 - Web App ID: `1:89783664119:web:9110748a2c8357d1b542f2`.
 - ملف العميل: `firebase-client.js` (يستخدم Firebase JS SDK 13.4.0 عبر CDN).
 - الملف الأمني: `firestore.rules`.
-- آخر commit يربط الواجهات: `2e0639949e95864c30fa1e2b48f1c7f6d0c638ed`.
+- آخر commit ربط الواجهات الأساسي: `2e0639949e95864c30fa1e2b48f1c7f6d0c638ed`.
+- آخر commit حسّن استعادة كلمة المرور وقائمة طلبات المعاينة: `b05757e0fffeb243517703370a81fb64ec91c372`.
+- ملف `firebase-client.js` تم تحديثه ليشمل إرسال رابط إعادة تعيين كلمة المرور، وانتظار استعادة حالة دخول المستخدم، وجلب طلبات المعاينة الخاصة بالمستخدم.
 - المجموعة `users`: ملف شخصي لكل UID، يتضمن displayName/email/phone/accountType.
 - المجموعة `reservations`: طلب معاينة مرتبط بـ uid وpropertyId، وحالته الابتدائية pending.
 - لا يتم تخزين كلمة المرور في Firestore؛ Authentication هو المسؤول عنها.
@@ -155,3 +157,11 @@
 - قبل اختبار التسجيل: فعّل Authentication > Email/Password وأنشئ Firestore Database، ثم الصق `firestore.rules` في تبويب Rules واضغط Publish.
 - أضف نطاق GitHub Pages إلى Authorized domains إذا ظهر خطأ نطاق مصرح به: `ha0580389-create.github.io`.
 - لا تفعل App Check enforcement قبل إتمام تسجيل الويب وإعداده واختبار الحصول على tokens.
+
+
+### 12) آخر حالة تقنية بعد ربط Firebase
+- تمت مراجعة صياغة ملف Firebase module بعد إزالة import declarations للاختبار، ونجح الفحص النحوي.
+- تمت مراجعة كل السكربتات الداخلية للشاشات الثماني بعد التعديل، ونجح فحصها.
+- آخر نشر GitHub Pages للنسخة التي تتضمن Firebase ما زال قيد التنفيذ وقت آخر فحص؛ يجب التحقق من GitHub Actions قبل تأكيد أن النسخة الحية تحمل هذه التعديلات.
+- الإجراءات اليدوية المتبقية في Firebase Console: تفعيل Email/Password، إنشاء Firestore Database، نشر `firestore.rules`، وإضافة نطاق GitHub Pages إلى Authorized domains إذا ظهر خطأ نطاق.
+- إنشاء حساب أو إرسال طلب معاينة لا يعدّ مكتملًا حتى تُنفّذ هذه الإعدادات ويُجرّب الحساب فعليًا.
