@@ -44,12 +44,101 @@ try {
   console.warn("Menzely: browser persistence unavailable; Firebase default persistence will be used.", error);
 }
 
-const authReady = new Promise((resolve) => {
+// Account sessions last 30 days from the last successful sign-in on this device.
+const SESSION_DURATION_MS = 30 * 24 * 60 * 60 * 1000;
+const SESSION_EXPIRY_PREFIX = "menzely_session_expires_";
+
+function sessionExpiryKey(user) {
+  return SESSION_EXPIRY_PREFIX + user.uid;
+}
+
+function readSessionExpiry(user) {
+  try {
+    return Number(localStorage.getItem(sessionExpiryKey(user))) || 0;
+  } catch (_) {
+    return 0;
+  }
+}
+
+function writeSessionExpiry(user, expiresAt) {
+  try {
+    localStorage.setItem(sessionExpiryKey(user), String(expiresAt));
+  } catch (error) {
+    console.warn("Menzely: could not store the login expiry on this device.", error);
+  }
+}
+
+function clearSessionExpiry(user) {
+  if (!user) return;
+  try { localStorage.removeItem(sessionExpiryKey(user)); } catch (_) {}
+}
+
+function beginUserSession(user) {
+  if (!user) return;
+  writeSessionExpiry(user, Date.now() + SESSION_DURATION_MS);
+}
+
+async function validateRestoredUser(user) {
+  if (!user) return null;
+  let expiresAt = readSessionExpiry(user);
+  // Existing signed-in users receive one fresh period when this policy is introduced.
+  if (!expiresAt) {
+    beginUserSession(user);
+    expiresAt = readSessionExpiry(user);
+  }
+  if (expiresAt && Date.now() >= expiresAt) {
+    clearSessionExpiry(user);
+    try { await signOut(auth); } catch (error) {
+      console.warn("Menzely: could not complete expired-session sign out.", error);
+    }
+    window.dispatchEvent(new Event("menzely-session-expired"));
+    return null;
+  }
+  return user;
+}
+
+const initialAuthState = new Promise((resolve) => {
   const unsubscribe = onAuthStateChanged(auth, (user) => {
     unsubscribe();
     resolve(user);
   });
 });
+const authReady = initialAuthState.then(validateRestoredUser);
+
+// Also enforce the expiry while the app remains open, and immediately on resume.
+let sessionMonitor = null;
+async function checkActiveSession() {
+  const user = auth.currentUser;
+  if (!user) return;
+  const expiresAt = readSessionExpiry(user);
+  if (!expiresAt) {
+    beginUserSession(user);
+    return;
+  }
+  if (Date.now() < expiresAt) return;
+
+  clearSessionExpiry(user);
+  if (sessionMonitor) {
+    clearInterval(sessionMonitor);
+    sessionMonitor = null;
+  }
+  try { await signOut(auth); } catch (error) {
+    console.warn("Menzely: expired-session sign out failed.", error);
+  }
+  window.dispatchEvent(new Event("menzely-session-expired"));
+}
+
+onAuthStateChanged(auth, (user) => {
+  if (sessionMonitor) {
+    clearInterval(sessionMonitor);
+    sessionMonitor = null;
+  }
+  if (user) {
+    if (!readSessionExpiry(user)) beginUserSession(user);
+    sessionMonitor = setInterval(checkActiveSession, 60 * 1000);
+  }
+});
+document.addEventListener("visibilitychange", checkActiveSession);
 
 const api = {
   authReady,
@@ -68,6 +157,7 @@ const api = {
   async register({ displayName, phone, email, accountType, password }) {
     const safeType = ["buyer", "owner", "broker"].includes(accountType) ? accountType : "buyer";
     const credential = await createUserWithEmailAndPassword(auth, email.trim(), password);
+    beginUserSession(credential.user);
     try {
       await updateProfile(credential.user, { displayName: displayName.trim() });
       await setDoc(doc(db, "users", credential.user.uid), {
@@ -88,6 +178,7 @@ const api = {
 
   async signIn(email, password) {
     const credential = await signInWithEmailAndPassword(auth, email.trim(), password);
+    beginUserSession(credential.user);
     return credential.user;
   },
 
@@ -96,6 +187,7 @@ const api = {
   },
 
   async signOut() {
+    clearSessionExpiry(auth.currentUser);
     await signOut(auth);
   },
 
