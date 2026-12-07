@@ -140,3 +140,4 @@ const api = {
 
 window.MENZELY_FIREBASE_READY = Promise.resolve(api);
 window.MENZELY_FIREBASE_ERROR = null;
+window.dispatchEvent(new Event("menzely-firebase-ready"));
