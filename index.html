@@ -8,7 +8,7 @@
 <style>
   * { box-sizing: border-box; }
   html, body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:#071D3B; }
-  #app { position:fixed; inset:0; width:100vw; height:100vh; height:100dvh; overflow:hidden; background:#fff; }
+  #app { position:fixed; inset:0; width:100vw; height:100vh; height:100dvh; overflow:hidden; background:#fff; visibility:hidden; }
   .screen-frame { position:absolute; inset:0; width:100%; height:100%; border:0; display:block; background:#fff; visibility:hidden; pointer-events:none; }
   .screen-frame.active { visibility:visible; pointer-events:auto; z-index:2; }
 </style>
@@ -54,8 +54,77 @@ window.addEventListener('popstate', () => {
   const requested = location.hash.slice(1);
   navigateTo(frames[requested] ? requested : 'welcome', false);
 });
-const first = location.hash.slice(1);
-navigateTo(frames[first] ? first : 'welcome', false);
+let firebaseApi = null;
+let appBooted = false;
+
+function navigateTo(name, updateAddress = true) {
+  if (!frames[name]) name = 'home';
+  // A signed-in user should never be sent back to the welcome/login screen.
+  if (name === 'welcome' && firebaseApi && firebaseApi.currentUser()) name = 'home';
+  current = name;
+  for (const [key, frame] of Object.entries(frames)) {
+    frame.classList.toggle('active', key === name);
+    if (key === name) {
+      try { frame.contentWindow.postMessage({type:'menzely-screen', screen:name}, '*'); } catch (_) {}
+    }
+  }
+  if (updateAddress && location.hash !== '#' + name) history.pushState({screen:name}, '', '#' + name);
+}
+window.navigateTo = navigateTo;
+
+window.addEventListener('hashchange', () => {
+  const requested = location.hash.slice(1);
+  navigateTo(frames[requested] ? requested : 'welcome', false);
+});
+window.addEventListener('popstate', () => {
+  const requested = location.hash.slice(1);
+  navigateTo(frames[requested] ? requested : 'welcome', false);
+});
+
+async function startMenzely(api) {
+  if (appBooted) return;
+  firebaseApi = api;
+  try {
+    await api.authReady;
+    const requested = location.hash.slice(1);
+    const signedIn = !!api.currentUser();
+    const firstScreen = frames[requested] ? requested : (signedIn ? 'home' : 'welcome');
+    navigateTo(signedIn && firstScreen === 'welcome' ? 'home' : firstScreen, false);
+  } catch (error) {
+    console.warn('Menzely: could not restore authentication state.', error);
+    const requested = location.hash.slice(1);
+    navigateTo(frames[requested] ? requested : 'welcome', false);
+  }
+  appBooted = true;
+  app.style.visibility = 'visible';
+}
+
+function waitForMenzelyFirebase() {
+  if (window.MENZELY_FIREBASE_READY) {
+    window.MENZELY_FIREBASE_READY.then(startMenzely).catch(function (error) {
+      console.warn('Menzely Firebase startup failed:', error);
+      if (!appBooted) {
+        const requested = location.hash.slice(1);
+        navigateTo(frames[requested] ? requested : 'welcome', false);
+        appBooted = true;
+        app.style.visibility = 'visible';
+      }
+    });
+  }
+}
+if (window.MENZELY_FIREBASE_READY) {
+  waitForMenzelyFirebase();
+} else {
+  window.addEventListener('menzely-firebase-ready', waitForMenzelyFirebase, { once: true });
+}
+// Do not leave the app blank indefinitely if Firebase cannot be reached.
+setTimeout(function () {
+  if (appBooted) return;
+  const requested = location.hash.slice(1);
+  navigateTo(frames[requested] ? requested : 'welcome', false);
+  appBooted = true;
+  app.style.visibility = 'visible';
+}, 10000);
 </script>
 <!-- منزلي: تحديث ربط خلاصة Blogger -->
 <script type="module" src="./firebase-client.js"></script>
