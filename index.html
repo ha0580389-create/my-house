@@ -41,6 +41,7 @@ function ensureFrame(name) {
 let current = '';
 let firebaseApi = null;
 let appBooted = false;
+let firebaseAuthResolved = false;
 function navigateTo(name, updateAddress = true) {
   if (!encodedPages[name]) name = 'home';
   if (name === 'welcome' && firebaseApi && firebaseApi.currentUser()) name = 'home';
@@ -69,15 +70,17 @@ window.addEventListener('menzely-session-expired', function () {
   if (appBooted) navigateTo('welcome');
 });
 async function startMenzely(api) {
-  if (appBooted) return;
+  if (firebaseAuthResolved) return;
   firebaseApi = api;
   try {
     await api.authReady;
+    firebaseAuthResolved = true;
     const requested = location.hash.slice(1);
     const signedIn = !!api.currentUser();
     const firstScreen = encodedPages[requested] ? requested : (signedIn ? 'home' : 'welcome');
     navigateTo(signedIn && firstScreen === 'welcome' ? 'home' : firstScreen, false);
   } catch (error) {
+    firebaseAuthResolved = true;
     console.warn('Menzely: could not restore authentication state.', error);
     const requested = location.hash.slice(1);
     navigateTo(encodedPages[requested] ? requested : 'welcome', false);
@@ -104,7 +107,7 @@ if (window.MENZELY_FIREBASE_READY) {
   window.addEventListener('menzely-firebase-ready', waitForMenzelyFirebase, {once:true});
 }
 setTimeout(function () {
-  if (appBooted) return;
+  if (firebaseAuthResolved) return;
   const requested = location.hash.slice(1);
   navigateTo(encodedPages[requested] ? requested : 'welcome', false);
   appBooted = true;
