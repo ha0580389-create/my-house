@@ -1,0 +1,70 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return signedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return signedIn() && request.auth.token.admin == true;
+    }
+
+    match /users/{userId} {
+      allow create: if isOwner(userId)
+        && request.resource.data.keys().hasOnly([
+          'uid', 'displayName', 'email', 'phone', 'accountType',
+          'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.uid == userId
+        && request.resource.data.accountType in ['buyer', 'owner', 'broker']
+        && request.resource.data.displayName is string
+        && request.resource.data.email is string
+        && request.resource.data.phone is string;
+
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if false;
+
+      allow update: if isOwner(userId)
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['displayName', 'phone', 'updatedAt'])
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.email == resource.data.email
+        && request.resource.data.accountType == resource.data.accountType;
+
+      // Account deletion will be implemented through a protected deletion workflow.
+      allow delete: if false;
+    }
+
+    match /reservations/{reservationId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+          'uid', 'propertyId', 'propertyTitle', 'propertyLocation',
+          'propertyPrice', 'requestType', 'status', 'createdAt'
+        ])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.propertyId is string
+        && request.resource.data.propertyTitle is string
+        && request.resource.data.propertyTitle.size() > 0
+        && request.resource.data.requestType == 'viewing'
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time;
+
+      allow get, list: if signedIn()
+        && (resource.data.uid == request.auth.uid || isAdmin());
+
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['status', 'adminNote', 'updatedAt'])
+        && request.resource.data.status in ['pending', 'accepted', 'rejected', 'completed'];
+
+      allow delete: if false;
+    }
+
+    // All other collections remain denied unless an explicit rule is added.
+  }
+}
