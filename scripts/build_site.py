@@ -241,7 +241,7 @@ def listing_page(posts):
 <p id="listing-count" class="property-location">{len(posts)} إعلان منشور</p>
 <div class="listings" id="listing-grid">{''.join(property_card(p) for p in posts) if posts else empty_state()}</div></div></section>
 <script>
-function filterListings(){var q=(document.getElementById('listing-search').value||'').trim().toLowerCase();var cards=[...document.querySelectorAll('#listing-grid article')];var shown=0;cards.forEach(function(c){var ok=c.innerText.toLowerCase().includes(q);c.style.display=ok?'':'none';if(ok)shown++;});document.getElementById('listing-count').textContent=shown+' إعلان';}
+function filterListings(){{var q=(document.getElementById('listing-search').value||'').trim().toLowerCase();var cards=[...document.querySelectorAll('#listing-grid article')];var shown=0;cards.forEach(function(c){{var ok=c.innerText.toLowerCase().includes(q);c.style.display=ok?'':'none';if(ok)shown++;}});document.getElementById('listing-count').textContent=shown+' إعلان';}}
 var initialQuery=new URLSearchParams(location.search).get('q')||'';
 document.getElementById('listing-search').value=initialQuery;
 document.getElementById('listing-search').addEventListener('input',filterListings);
