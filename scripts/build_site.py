@@ -6,6 +6,7 @@ it still builds all public category and information pages with an honest empty-s
 """
 from __future__ import annotations
 import html
+import hashlib
 import json
 import os
 import re
@@ -126,7 +127,12 @@ def parse_html(content):
     parser=TextExtractor()
     try: parser.feed(content or "")
     except Exception: pass
-    text=" ".join(" ".join(parser.parts).split())
+    raw="".join(parser.parts).replace("\\r","\\n")
+    lines=[]
+    for line in raw.split("\\n"):
+        line=re.sub(r"[ \\t]+"," ",line).strip()
+        if line: lines.append(line)
+    text="\\n".join(lines)
     return text, list(dict.fromkeys(parser.images)), list(dict.fromkeys(parser.links))
 
 def field(text, names):
@@ -152,7 +158,7 @@ def slugify(title, ident):
     slug=title.translate(ARABIC_MAP).lower()
     slug=re.sub(r"[^a-z0-9]+","-",slug).strip("-")[:65].strip("-")
     if not slug: slug="property"
-    return slug+"-"+re.sub(r"[^0-9]","",ident)[-7:] if re.search(r"\d",ident) else slug+"-"+str(abs(hash(title))%999999)
+    return slug+"-"+re.sub(r"[^0-9]","",ident)[-7:] if re.search(r"\d",ident) else slug+"-"+hashlib.sha1(title.encode("utf-8")).hexdigest()[:7]
 
 def load_posts():
     request=urllib.request.Request(FEED_URL,headers={"User-Agent":"MenzelySearchSite/1.0 (+https://ha0580389-create.github.io/my-house/)"})
@@ -236,7 +242,10 @@ def listing_page(posts):
 <div class="listings" id="listing-grid">{''.join(property_card(p) for p in posts) if posts else empty_state()}</div></div></section>
 <script>
 function filterListings(){var q=(document.getElementById('listing-search').value||'').trim().toLowerCase();var cards=[...document.querySelectorAll('#listing-grid article')];var shown=0;cards.forEach(function(c){var ok=c.innerText.toLowerCase().includes(q);c.style.display=ok?'':'none';if(ok)shown++;});document.getElementById('listing-count').textContent=shown+' إعلان';}
+var initialQuery=new URLSearchParams(location.search).get('q')||'';
+document.getElementById('listing-search').value=initialQuery;
 document.getElementById('listing-search').addEventListener('input',filterListings);
+if(initialQuery)filterListings();
 </script>"""
     return page("كل العقارات للبيع والإيجار في مصر | منزلي","تصفح إعلانات الشقق والفلل والأراضي والمحلات للبيع أو الإيجار على منصة منزلي العقارية.", "properties.html",body,{"@context":"https://schema.org","@type":"CollectionPage","name":"كل العقارات على منزلي","url":BASE+"/properties.html"})
 
