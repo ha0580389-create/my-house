@@ -127,12 +127,12 @@ def parse_html(content):
     parser=TextExtractor()
     try: parser.feed(content or "")
     except Exception: pass
-    raw="".join(parser.parts).replace("\\r","\\n")
+        raw="".join(parser.parts).replace("\r","\n")
     lines=[]
-    for line in raw.split("\\n"):
-        line=re.sub(r"[ \\t]+"," ",line).strip()
+    for line in raw.split("\n"):
+        line=re.sub(r"[ \t]+"," ",line).strip()
         if line: lines.append(line)
-    text="\\n".join(lines)
+    text="\n".join(lines)
     return text, list(dict.fromkeys(parser.images)), list(dict.fromkeys(parser.links))
 
 def field(text, names):
@@ -333,7 +333,7 @@ def build():
     sitemap_urls += [BASE+"/properties/"+p["slug"]+".html" for p in posts]
     sitemap='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+ "".join(f"  <url><loc>{html.escape(u)}</loc></url>\n" for u in sitemap_urls) + "</urlset>\n"
     (OUT/"sitemap.xml").write_text(sitemap,encoding="utf-8")
-    (OUT/"robots.txt").write_text("User-agent: *\nAllow: /\nDisallow: /app.html\nSitemap: "+BASE+"/sitemap.xml\n",encoding="utf-8")
+    (OUT/"robots.txt").write_text("User-agent: *\nAllow: /\nSitemap: "+BASE+"/sitemap.xml\n",encoding="utf-8")
     (OUT/"favicon.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#071d3b"/><path d="M8 31 32 9l24 22M14 28v28h36V28M26 56V38h12v18" fill="none" stroke="#e5b44b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>',encoding="utf-8")
     (OUT/".nojekyll").write_text("",encoding="utf-8")
     print(f"Built website: {len(posts)} properties, {len(sitemap_urls)} URLs in sitemap.")
