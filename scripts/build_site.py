@@ -127,7 +127,7 @@ def parse_html(content):
     parser=TextExtractor()
     try: parser.feed(content or "")
     except Exception: pass
-        raw="".join(parser.parts).replace("\r","\n")
+    raw="".join(parser.parts).replace("\r","\n")
     lines=[]
     for line in raw.split("\n"):
         line=re.sub(r"[ \t]+"," ",line).strip()
