@@ -334,12 +334,12 @@ def build():
     sitemap='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+ "".join(f"  <url><loc>{html.escape(u)}</loc></url>\n" for u in sitemap_urls) + "</urlset>\n"
     (OUT/"sitemap.xml").write_text(sitemap,encoding="utf-8")
     # Google also supports plain-text sitemaps: one absolute canonical URL per line.
-    text_sitemap="\\n".join(sitemap_urls)+"\\n"
+    text_sitemap="\n".join(sitemap_urls)+"\n"
     (OUT/"sitemap.txt").write_text(text_sitemap,encoding="utf-8")
     (OUT/"robots.txt").write_text(
-        "User-agent: *\\nAllow: /\\n"
-        "Sitemap: "+BASE+"/sitemap.xml\\n"
-        "Sitemap: "+BASE+"/sitemap.txt\\n",
+        "User-agent: *\nAllow: /\n"
+        "Sitemap: "+BASE+"/sitemap.xml\n"
+        "Sitemap: "+BASE+"/sitemap.txt\n",
         encoding="utf-8"
     )
     (OUT/"favicon.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#071d3b"/><path d="M8 31 32 9l24 22M14 28v28h36V28M26 56V38h12v18" fill="none" stroke="#e5b44b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>',encoding="utf-8")
