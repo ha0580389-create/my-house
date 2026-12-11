@@ -65,6 +65,52 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+
+    match /propertyLeads/{leadId} {
+      // A buyer may create a lead after Firebase Authentication (including anonymous sign-in).
+      // Lead records are private; only an admin custom claim can read or update them.
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+          'leadId', 'leadCode', 'uid', 'propertyId', 'propertyCode',
+          'propertyTitle', 'buyerName', 'buyerPhone', 'buyerEmail',
+          'source', 'status', 'createdAt'
+        ])
+        && request.resource.data.leadId == leadId
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.leadCode is string
+        && request.resource.data.leadCode.matches('^LD-[A-Z0-9]{8}
+  }
+}
+)
+        && request.resource.data.propertyId is string
+        && request.resource.data.propertyId.size() > 0
+        && request.resource.data.propertyCode is string
+        && request.resource.data.propertyCode.matches('^MZ-[A-F0-9]{8}
+  }
+}
+)
+        && request.resource.data.propertyTitle is string
+        && request.resource.data.propertyTitle.size() > 0
+        && request.resource.data.buyerName is string
+        && request.resource.data.buyerName.size() > 0
+        && request.resource.data.buyerPhone is string
+        && request.resource.data.buyerPhone.size() >= 8
+        && request.resource.data.buyerPhone.size() <= 18
+        && request.resource.data.buyerEmail is string
+        && request.resource.data.source == 'website'
+        && request.resource.data.status == 'new'
+        && request.resource.data.createdAt == request.time;
+
+      allow get, list: if isAdmin();
+
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['status', 'salesNote', 'updatedAt'])
+        && request.resource.data.status in ['new', 'contacted', 'qualified', 'closed', 'not_qualified'];
+
+      allow delete: if false;
+    }
+
     // All other collections remain denied unless an explicit rule is added.
   }
 }
