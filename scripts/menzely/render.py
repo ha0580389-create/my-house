@@ -92,7 +92,7 @@ def page(title: str, description: str, path: str, body: str, page_id: str = "", 
 <link rel="icon" href="{BASE}/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{BASE}/assets/css/site.css?v=20261211.12">
+<link rel="stylesheet" href="{BASE}/assets/css/site.css?v=20261211.13">
 {schema}</head><body data-page="{esc(page_id)}"><div class="site-shell">
 {header()}{body}
 <footer class="site-footer">© {datetime.now().year} منزلي · <a href="{BASE}/privacy.html" data-ar="الخصوصية" data-en="Privacy">الخصوصية</a> · <a href="{BASE}/contact.html" data-ar="تواصل معنا" data-en="Contact">تواصل معنا</a></footer>
