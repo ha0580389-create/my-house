@@ -164,6 +164,29 @@ onAuthStateChanged(auth, (user) => {
 });
 document.addEventListener("visibilitychange", checkActiveSession);
 
+async function registerAccount({ displayName, phone, email, accountType, password }) {
+  const safeType = ["buyer", "owner", "broker"].includes(accountType) ? accountType : "buyer";
+  const credential = await createUserWithEmailAndPassword(auth, email.trim(), password);
+  beginUserSession(credential.user);
+  let profileSaved = true;
+  try {
+    await updateProfile(credential.user, { displayName: displayName.trim() });
+    await setDoc(doc(db, "users", credential.user.uid), {
+      uid: credential.user.uid,
+      displayName: displayName.trim(),
+      email: credential.user.email || email.trim(),
+      phone: phone.trim(),
+      accountType: safeType,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    });
+  } catch (error) {
+    profileSaved = false;
+    console.error("Menzely: account exists but profile data could not be saved to Firestore.", error);
+  }
+  return { user: credential.user, profileSaved };
+}
+
 const api = {
   authReady,
   app: firebaseApp,
@@ -178,27 +201,13 @@ const api = {
     return onAuthStateChanged(auth, callback);
   },
 
-  async register({ displayName, phone, email, accountType, password }) {
-    const safeType = ["buyer", "owner", "broker"].includes(accountType) ? accountType : "buyer";
-    const credential = await createUserWithEmailAndPassword(auth, email.trim(), password);
-    beginUserSession(credential.user);
-    let profileSaved = true;
-    try {
-      await updateProfile(credential.user, { displayName: displayName.trim() });
-      await setDoc(doc(db, "users", credential.user.uid), {
-        uid: credential.user.uid,
-        displayName: displayName.trim(),
-        email: credential.user.email || email.trim(),
-        phone: phone.trim(),
-        accountType: safeType,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp()
-      });
-    } catch (error) {
-      profileSaved = false;
-      console.error("Menzely: account exists but profile data could not be saved to Firestore.", error);
-    }
-    return { user: credential.user, profileSaved };
+  async register(input) {
+    const result = await registerAccount(input);
+    return result.user; // Preserve the original app's register() return contract.
+  },
+
+  async registerWithResult(input) {
+    return await registerAccount(input);
   },
 
   async signIn(email, password) {
