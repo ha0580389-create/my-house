@@ -1,8 +1,164 @@
-"""No synthetic or stock-photo property cards are published.
+"""Curated Egyptian real-estate offers sourced from live public listing pages.
 
-The live catalogue is built only from the owner's Blogger feed. New properties
-must be submitted by an owner/authorized advertiser and verified before they
-are published on Menzely.
+Each summary is rewritten from the original listing. Every record keeps its
+source URL and reference. Prices and availability must be reconfirmed with the
+original advertiser. All card artwork is original illustration, not a photo
+of the specific unit.
 """
 
-STARTER_PROPERTIES: list[dict] = []
+BASE = "https://ha0580389-create.github.io/my-house"
+MENZELY_WHATSAPP = "201016961083"
+IMAGE_ROOT = BASE + "/assets/images/market/"
+
+
+def listing(*, ident, title, title_en, location, price, area, rooms, baths,
+            description, source_name, source_url, source_ref, source_published,
+            image="apartment-modern.svg", status="للبيع · إعادة بيع",
+            type_name="شقة", source_note=""):
+    return {
+        "id": ident, "slug": ident, "title": title, "title_en": title_en,
+        "category": "شقق", "type": type_name, "country": "مصر",
+        "country_code": "EG", "location": location, "price": price,
+        "area": area, "rooms": rooms, "baths": baths, "status": status,
+        "description": description, "images": [IMAGE_ROOT + image],
+        "image_is_illustrative": True, "contact": MENZELY_WHATSAPP, "maps": "",
+        "source_name": source_name, "source_url": source_url,
+        "source_ref": source_ref, "source_published": source_published,
+        "source_checked": "11 ديسمبر 2026", "source_note": source_note,
+        "market_sourced": True, "starter_card": False,
+    }
+
+
+SOURCED_PROPERTIES = [
+    listing(
+        ident="bayut-fifth-district-n1427",
+        title="شقة سوبر لوكس جاهزة للسكن في الحي الخامس",
+        title_en="Ready-to-move Super Lux apartment in 5th District",
+        location="الحي الخامس · التجمع الخامس · القاهرة الجديدة",
+        price="6,700,000 جنيه", area="150 م²", rooms="3 غرف", baths="2 حمام",
+        description="شقة إعادة بيع في الحي الخامس بالتجمع الخامس. المساحة 150 مترًا، بالدور الأول، بثلاث غرف نوم وحمامين، وتشطيب سوبر لوكس. الإعلان يذكر أنها أول سكن وجاهزة للاستلام الفوري، والسعر نقدي وقابل للتفاوض. يمكن شراء الأثاث مقابل مبلغ إضافي قابل للتفاوض.",
+        source_name="Bayut", source_url="https://www.bayut.eg/en/property/details-504558375.html",
+        source_ref="N_1427", source_published="9 ديسمبر 2026",
+        image="apartment-garden.svg",
+        source_note="السعر النقدي المذكور بالمصدر؛ الأثاث اختياري بسعر إضافي.",
+    ),
+    listing(
+        ident="bayut-hava-r8-qur-3bed-150",
+        title="شقة 150 مترًا بثلاث غرف في هافا R8",
+        title_en="150 sqm, three-bedroom apartment in Hava R8",
+        location="هافا · الحي R8 · العاصمة الإدارية الجديدة",
+        price="4,560,000 جنيه", area="150 م²", rooms="3 غرف", baths="3 حمامات",
+        description="وحدة سكنية تحت الإنشاء داخل مشروع هافا بمنطقة R8. المساحة 150 مترًا، بتقسيم يضم ثلاث غرف وثلاثة حمامات وريسبشن وتراسين. يذكر الإعلان مقدمًا قدره 456 ألف جنيه، وباقي المبلغ على 12 سنة بقسط معلن 28,500 جنيه شهريًا.",
+        source_name="Bayut", source_url="https://www.bayut.eg/en/property/details-504542380.html",
+        source_ref="qur-3bed#150#2", source_published="7 ديسمبر 2026",
+        image="capital-apartment.svg", status="للبيع · تحت الإنشاء",
+        source_note="القسط والمقدم كما وردا في الإعلان؛ راجع شروط المطور وأي خصومات معلنة.",
+    ),
+    listing(
+        ident="bayut-shorouk-6th-zone-er1k731",
+        title="شقة 150 مترًا في المنطقة السادسة بالشروق",
+        title_en="150 sqm apartment in 6th Zone, Shorouk",
+        location="المنطقة السادسة · مدينة الشروق · القاهرة",
+        price="2,500,000 جنيه", area="150 م²", rooms="2 غرف", baths="2 حمام",
+        description="شقة في منطقة العمارات بالحي السادس بمدينة الشروق، بالدور الأرضي المرتفع. تتكون من غرفتين وريسبشن ومطبخ وحمامين، مع تأسيسات الكهرباء والسباكة وتوصيل المرافق المذكورة بالإعلان. السعر المعروض نقدي.",
+        source_name="Bayut", source_url="https://www.bayut.eg/en/property/details-504522017.html",
+        source_ref="Er1 k731", source_published="3 ديسمبر 2026",
+        image="apartment-modern.svg",
+        source_note="السعر نقدي فقط بحسب نص الإعلان.",
+    ),
+    listing(
+        ident="bayut-saba-pasha-139695",
+        title="شقة 150 مترًا في سابا باشا قريبة من الترام",
+        title_en="150 sqm apartment in Saba Pasha near the tram",
+        location="سابا باشا · الإسكندرية",
+        price="6,000,000 جنيه", area="150 م²", rooms="2 غرف", baths="2 حمام",
+        description="شقة جاهزة في سابا باشا، على خط الترام مباشرة وفق الإعلان. تضم غرفتي نوم وريسبشنًا من قسمين وحمامين، بتشطيب ألترا سوبر لوكس. تقع بالدور الثاني في مبنى به مصعدان. يذكر الإعلان مقدمًا قدره 3 ملايين جنيه وإمكانية سداد على ثلاث سنوات.",
+        source_name="Bayut", source_url="https://www.bayut.eg/en/property/details-504551764.html",
+        source_ref="139695", source_published="8 ديسمبر 2026",
+        image="alexandria-coast.svg",
+        source_note="المقدم المذكور 50% من السعر؛ أثاث وأجهزة إضافية بتكلفة منفصلة.",
+    ),
+    listing(
+        ident="bayut-madinaty-b10-8068",
+        title="شقة مفروشة 140 مترًا في مدينتي B10",
+        title_en="Furnished 140 sqm apartment in Madinaty B10",
+        location="B10 · مدينتي · القاهرة",
+        price="8,500,000 جنيه", area="140 م²", rooms="3 غرف", baths="2 حمام",
+        description="شقة إعادة بيع جاهزة ومفروشة في منطقة B10 بمدينتي. المساحة 140 مترًا، بثلاث غرف نوم وحمامين. الإعلان يذكر أنها صفقة نقدية، وتوجد مجموعة خدمات ومرافق بالمشروع؛ راجع الرابط الأصلي لمعرفة القائمة الكاملة.",
+        source_name="Bayut", source_url="https://www.bayut.eg/en/property/details-504533983.html",
+        source_ref="8068-dCZDtv", source_published="6 ديسمبر 2026",
+        image="apartment-garden.svg",
+        source_note="الإعلان يصف الوحدة بأنها مفروشة وجاهزة للبيع النقدي.",
+    ),
+    listing(
+        ident="bayut-shatby-o31017",
+        title="شقة 150 مترًا في الشاطبي بإطلالة مفتوحة",
+        title_en="150 sqm apartment in Shatby with open view",
+        location="الشاطبي · حي وسط · الإسكندرية",
+        price="6,750,000 جنيه", area="150 م²", rooms="2 غرف", baths="2 حمام",
+        description="شقة ريسيل في الشاطبي على مسافة خطوات من البحر بحسب الإعلان. تضم غرفتي نوم وريسبشنًا من ثلاث قطع وحمامين، بالدور التاسع وليس الأخير، وتشطيب سوبر لوكس، مع مصعد وحصة في الأرض وإطلالة مفتوحة.",
+        source_name="Bayut", source_url="https://www.bayut.eg/en/property/details-504539875.html",
+        source_ref="O31017", source_published="6 ديسمبر 2026",
+        image="alexandria-coast.svg",
+    ),
+    listing(
+        ident="novaterra-hadayek-mohandeseen-3795",
+        title="شقة كاملة التشطيب في حدائق المهندسين",
+        title_en="Fully finished apartment in Hadayek El Mohandeseen",
+        location="كمبوند حدائق المهندسين · الشيخ زايد",
+        price="6,200,000 جنيه", area="90 م²", rooms="2 غرف", baths="1 حمام",
+        description="شقة ريسيل في كمبوند حدائق المهندسين بالشيخ زايد، بمساحة 90 مترًا وغرفتي نوم وحمام واحد. تقع بالدور الثاني، كاملة التشطيب، والسداد نقدي وفق صفحة الإعلان. يذكر المصدر وجود جراج وأمن على مدار الساعة ومصعد.",
+        source_name="Nova Terra", source_url="https://novaterraegypt.com/ar/properties/apartment-for-sale-in-hadayek-el-mohandeseen-compound-sheikh-zayed-2",
+        source_ref="3795", source_published="آخر تحديث معلن: 16 نوفمبر 2026",
+        image="apartment-modern.svg",
+        source_note="السعر وتفاصيل الوحدة حسب صفحة المصدر؛ التوافر الحالي يحتاج تأكيد المستشار.",
+    ),
+    listing(
+        ident="novaterra-mostasmer-sagheer-3788",
+        title="شقة نصف تشطيب في المستثمر الصغير",
+        title_en="Semi-finished apartment in El Mostasmer El Sagheer",
+        location="الحي العاشر · الشيخ زايد",
+        price="4,000,000 جنيه", area="148 م²", rooms="3 غرف", baths="2 حمام",
+        description="شقة ريسيل في منطقة المستثمر الصغير بالحي العاشر في الشيخ زايد. المساحة 148 مترًا، بثلاث غرف وحمامين، في الدور الأرضي ونصف تشطيب. الإعلان يذكر أن السداد نقدي، مع جراج وأمن على مدار الساعة وقرب من وصلة دهشور.",
+        source_name="Nova Terra", source_url="https://novaterraegypt.com/ar/properties/apartment-for-sale-in-elmostasmer-elsagher-area-sheikh-zayed",
+        source_ref="3788", source_published="آخر تحديث معلن: 16 نوفمبر 2026",
+        image="apartment-garden.svg",
+        source_note="السعر وتفاصيل الوحدة حسب صفحة المصدر؛ التوافر الحالي يحتاج تأكيد المستشار.",
+    ),
+    listing(
+        ident="novaterra-aeon-marakez-3787",
+        title="شقة ألترا سوبر لوكس في إيون مراكز",
+        title_en="Ultra Super Lux apartment in Aeon Marakez",
+        location="إيون مراكز · الشيخ زايد",
+        price="11,500,000 جنيه", area="135 م²", rooms="2 غرف", baths="3 حمامات",
+        description="شقة ريسيل في مشروع إيون مراكز بمساحة 135 مترًا، تضم غرفتي نوم وثلاثة حمامات وتقع بالدور السادس. التشطيب ألترا سوبر لوكس، والسداد نقدي حسب الإعلان. يذكر المصدر وجود جراج ومصعد وتكييفات وجيم.",
+        source_name="Nova Terra", source_url="https://novaterraegypt.com/ar/properties/apartment-for-sale-in-ion-centers-ultra-super-deluxe",
+        source_ref="3787", source_published="آخر تحديث معلن: 20 نوفمبر 2026",
+        image="apartment-modern.svg",
+        source_note="السعر وتفاصيل الوحدة حسب صفحة المصدر؛ التوافر الحالي يحتاج تأكيد المستشار.",
+    ),
+    listing(
+        ident="emlikk-bayt-alwatan-145",
+        title="شقة 145 مترًا بإطلالة على حمام سباحة في بيت الوطن",
+        title_en="145 sqm apartment overlooking a pool in Beit Al Watan",
+        location="بيت الوطن · الحي الثاني · القاهرة الجديدة",
+        price="2,850,000 جنيه", area="145 م²", rooms="3 غرف", baths="2 حمام",
+        description="شقة داخل ميني كمبوند في بيت الوطن بالحي الثاني في القاهرة الجديدة. المساحة 145 مترًا، بثلاث غرف وحمامين، بالدور الثاني مع مصعد. يذكر الإعلان جراجًا خاصًا ومخزنًا وإطلالة على حمام السباحة، والتسليم في ديسمبر 2027.",
+        source_name="اِملِك", source_url="https://www.emlikk.com/listing/cmwsgvltz01k3o5019k9e8eoc",
+        source_ref="cmwsgvltz01k3o5019k9e8eoc", source_published="نُشر قبل 4 أيام من تاريخ الرصد",
+        image="apartment-garden.svg",
+        source_note="صفحة المصدر تعرض اكتمال توثيق 100% وفق مستندات الناشر التي راجعها فريق المنصة؛ راجع العقد بنفسك.",
+    ),
+    listing(
+        ident="emlikk-arabia-compound-115",
+        title="شقة مفروشة 115 مترًا في كمبوند عربية",
+        title_en="Furnished 115 sqm apartment in Arabia Compound",
+        location="كمبوند عربية · التجمع الخامس · القاهرة الجديدة",
+        price="4,500,000 جنيه", area="115 م²", rooms="2 غرف", baths="1 حمام",
+        description="شقة بحري داخل كمبوند عربية بالتجمع الخامس، بمساحة 115 مترًا وغرفتي نوم وحمام واحد. تقع بالدور الثاني، كاملة التشطيب وسوبر لوكس ومفروشة بحسب الإعلان، ولا يوجد أسانسير في المبنى.",
+        source_name="اِملِك", source_url="https://www.emlikk.com/listing/cmwmmn9k600bqr301pxe7zorz",
+        source_ref="cmwmmn9k600bqr301pxe7zorz", source_published="نُشر قبل 8 أيام من تاريخ الرصد",
+        image="apartment-modern.svg",
+        source_note="صفحة المصدر تعرض اكتمال توثيق 80%؛ الفيديو داخل الوحدة غير متوفر وفق بيان المنصة.",
+    ),
+]
