@@ -155,6 +155,10 @@ class RenderingTests(unittest.TestCase):
         self.assertNotIn("شقة فاخرة في مدينة نصر", home)
         self.assertIn('href="https://ha0580389-create.github.io/my-house/account.html"', home)
         self.assertIn('href="https://ha0580389-create.github.io/my-house/add-property.html"', home)
+        self.assertIn('class="home-trust-strip"', home)
+        self.assertNotIn('market-source-grid', home)
+        self.assertNotIn('دوبيزل مصر (OLX)', home)
+        self.assertNotIn('المصدر:', home)
 
     def test_generated_detail_page_has_same_site_template(self):
         post = dict(SAMPLE_PROPERTY)
