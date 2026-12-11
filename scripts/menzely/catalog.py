@@ -2,8 +2,7 @@
 
 Each summary is rewritten from the original listing. Every record keeps its
 source URL and reference. Prices and availability must be reconfirmed with the
-original advertiser. All card artwork is original illustration, not a photo
-of the specific unit.
+original advertiser. Property photos are high-quality stock references, not photos of the specific unit.
 """
 
 BASE = "https://ha0580389-create.github.io/my-house"
