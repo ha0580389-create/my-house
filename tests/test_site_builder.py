@@ -57,7 +57,7 @@ class FirestoreRulesTests(unittest.TestCase):
         self.assertIn("leadCode.size() == 11", block)
         self.assertIn("propertyCode.size() == 11", block)
         self.assertIn("request.resource.data.createdAt == request.time", block)
-        self.assertNotRegex(block, r"matches\\('[^'\\n]*\\n\\s*}\\s*}\\s*\\)")
+        self.assertNotRegex(block, r"matches\('[^'\n]*\n\s*}\s*}\s*\)")
         self.assertIn("allow delete: if false", block)
 
 
