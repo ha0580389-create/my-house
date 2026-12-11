@@ -85,7 +85,7 @@ class RenderingTests(unittest.TestCase):
         self.assertIn('id="add-property-form"', page)
         self.assertIn('class="whatsapp-float"', page)
         self.assertIn('id="owner-property-price"', page)
-        self.assertIn("firebase-client.js", page) is False
+        self.assertNotIn("firebase-client.js", page)
 
     def test_generated_detail_page_has_same_site_template(self):
         post = dict(STARTER_PROPERTIES[0])
