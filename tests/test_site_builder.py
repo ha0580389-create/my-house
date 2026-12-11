@@ -46,6 +46,21 @@ class FeedParsingTests(unittest.TestCase):
         self.assertEqual(len(property_code("blogger-post-123")), 11)
 
 
+
+class FirestoreRulesTests(unittest.TestCase):
+    def test_property_lead_rules_require_auth_and_private_admin_access(self):
+        rules = (ROOT / "firestore.rules").read_text(encoding="utf-8")
+        start = rules.index("match /propertyLeads/{leadId}")
+        block = rules[start:rules.index("// All other collections", start)]
+        self.assertIn("allow create: if signedIn()", block)
+        self.assertIn("allow get, list: if isAdmin()", block)
+        self.assertIn("leadCode.size() == 11", block)
+        self.assertIn("propertyCode.size() == 11", block)
+        self.assertIn("request.resource.data.createdAt == request.time", block)
+        self.assertNotRegex(block, r"matches\\('[^'\\n]*\\n\\s*}\\s*}\\s*\\)")
+        self.assertIn("allow delete: if false", block)
+
+
 class RenderingTests(unittest.TestCase):
     def test_card_shows_real_price_and_property_code(self):
         post = dict(STARTER_PROPERTIES[0])
