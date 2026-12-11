@@ -29,3 +29,7 @@ https://ha0580389-create.github.io/my-house/
 `https://ha0580389-create.github.io/my-house/sitemap.xml`
 
 لا يوجد ضمان بالترتيب أو الفهرسة الفورية؛ القرار النهائي لمحرك البحث.
+
+
+## Firebase setup for accounts and buyer leads
+Before testing live account registration or buyer enquiry logging, follow `FIREBASE_SETUP_REQUIRED.md`. Email/Password and Anonymous Auth must be enabled, Firestore must exist, and `firestore.rules` must be published from Firebase Console. The website build cannot perform those Console actions automatically.
