@@ -118,14 +118,17 @@ class RenderingTests(unittest.TestCase):
         self.assertIn("assets/css/site.css", detail)
         self.assertIn("assets/js/site.js", detail)
         self.assertIn("MZ-", detail)
-        self.assertIn("source-panel", detail)
-        self.assertIn("راجع الإعلان الأصلي", detail)
-        self.assertIn("الصورة المعروضة توضيحية", detail)
+        self.assertNotIn("source-panel", detail)
+        self.assertNotIn("راجع الإعلان الأصلي", detail)
+        self.assertNotIn("مرجع المصدر", detail)
+        self.assertIn("الصورة المعروضة صورة استرشادية", detail)
 
-    def test_sourced_card_shows_source_name_and_image_disclosure(self):
+    def test_sourced_card_hides_competitor_name_and_uses_realistic_photo(self):
         card = property_card(SOURCED_PROPERTIES[0])
-        self.assertIn("المصدر: Bayut", card)
-        self.assertIn("صورة توضيحية", card)
+        self.assertNotIn("المصدر: Bayut", card)
+        self.assertNotIn("Bayut", card.split("</article>")[0].split('data-search=')[0])
+        self.assertIn("صورة استرشادية", card)
+        self.assertIn("images.unsplash.com", card)
         self.assertIn("6,700,000 جنيه", card)
 
     def test_account_page_includes_firebase(self):
