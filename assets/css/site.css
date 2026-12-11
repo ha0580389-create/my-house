@@ -281,3 +281,41 @@ img{max-width:100%;display:block}
  .property-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .property-image{height:180px}
 }
+
+
+/* Menzely polish: editorial property photography, discreet trust strip and refined account sign-in. */
+.home-hero>img{object-position:center 52%;filter:saturate(1.04) contrast(1.02)}
+.home-hero{background:#102b4d}
+.home-trust-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0;padding:14px 10px;background:#fff;border-bottom:1px solid #e9edf3;text-align:center}
+.home-trust-strip>div{display:flex;min-width:0;flex-direction:column;gap:3px;align-items:center;justify-content:center;padding:7px 3px;border-left:1px solid #edf0f4}
+.home-trust-strip>div:last-child{border-left:0}
+.home-trust-strip strong{color:#0a2346;font-size:18px;font-weight:900;line-height:1.2}
+.home-trust-strip span{color:#7b8798;font-size:9px;font-weight:800;line-height:1.5}
+.property-image img{width:100%;height:100%;object-fit:cover;background:#e8edf2}
+.image-disclosure{position:absolute;right:9px;bottom:9px;padding:4px 8px;border:1px solid #ffffff55;border-radius:999px;background:#102b4ddd;color:#fff;font-size:8px;font-weight:800;backdrop-filter:blur(5px)}
+.account-card{overflow:hidden;padding:0;margin:18px 14px 24px;border:1px solid #e5eaf1;border-radius:22px;background:#fff;box-shadow:0 10px 35px rgba(9,30,66,.07)}
+.account-brand-panel{display:flex;align-items:center;gap:12px;padding:20px 18px;background:linear-gradient(120deg,#071d3b,#12365f);color:#fff}
+.account-brand-mark{display:grid;width:48px;height:48px;place-items:center;border:2px solid #f1c232;border-radius:15px;color:#f1c232;font-size:35px;font-weight:900;line-height:1}
+.account-brand-panel>div{display:grid;gap:2px}
+.account-brand-panel strong{color:#f1c232;font-size:23px;font-weight:900}
+.account-brand-panel small{color:#dce6f3;font-size:10px;font-weight:700}
+.account-card>h1{margin:19px 18px 4px;font-size:23px;font-weight:900}
+.account-card>p{margin:0 18px 16px;color:#7d8795;font-size:11px}
+#auth-entry{padding:0 18px 21px}
+.auth-tabs{margin:0 0 15px;padding:4px;background:#f1f4f8;border-radius:13px}
+.auth-tabs button{min-height:43px;border-radius:10px;font-size:12px}
+.auth-form{gap:12px}
+.auth-form label{margin-bottom:6px;font-size:11px;color:#34445c}
+.auth-form input,.auth-form select{min-height:47px;padding:12px 14px;border:1px solid #dfe6ef;border-radius:12px;background:#f8faff;font-size:13px}
+.auth-form input:focus,.auth-form select:focus{border-color:#d6a82e;box-shadow:0 0 0 3px #e7b83f22}
+.auth-submit{min-height:49px;border-radius:12px;font-size:13px}
+.auth-link{font-size:12px}
+.account-dashboard{padding:0 18px 20px}
+#auth-message{margin:0 18px 18px}
+.account-card:has(.account-dashboard:not([hidden]))>h1{margin-top:19px}
+@media(max-width:380px){
+ .home-trust-strip strong{font-size:15px}
+ .home-trust-strip span{font-size:8px}
+ .account-card{margin:14px 10px 22px}
+ .account-brand-panel{padding:16px}
+}
