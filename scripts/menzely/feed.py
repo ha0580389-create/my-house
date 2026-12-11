@@ -110,20 +110,20 @@ def slugify(title: str, ident: str) -> str:
 
 
 def property_code(identifier: str, title: str = "") -> str:
-    """Stable, readable public reference for a property across rebuilds."""
+    """Stable public reference for a property across site rebuilds."""
     seed = str(identifier or title).strip()
     digest = hashlib.sha256(seed.encode("utf-8")).hexdigest()[:8].upper()
     return "MZ-" + digest
 
 
 def normalize_price(text: str) -> str:
-    """Extract only a price explicitly associated with a price label."""
-    lines = [re.sub(r"\\s+", " ", line).strip() for line in (text or "").splitlines()]
-    labels = ("السعر", "الثمن", "السعر المطلوب", "القيمة المطلوبة", "Price", "Asking price")
+    """Extract a price only when it is explicitly associated with a price label."""
+    lines = [re.sub(r"\s+", " ", line).strip() for line in (text or "").splitlines()]
+    labels = ("السعر المطلوب", "القيمة المطلوبة", "السعر", "الثمن", "Price", "Asking price")
     label_pattern = "|".join(re.escape(label) for label in labels)
 
     for index, line in enumerate(lines):
-        match = re.match(rf"(?i)^\\s*(?:{label_pattern})\\s*(?:[:：\\-])?\\s*(.*?)\\s*$", line)
+        match = re.match(rf"(?i)^\s*(?:{label_pattern})\s*(?:[:：\-])?\s*(.*?)\s*$", line)
         if not match:
             continue
         value = match.group(1).strip()
@@ -131,22 +131,11 @@ def normalize_price(text: str) -> str:
             return value
         if index + 1 < len(lines):
             next_line = lines[index + 1]
-            if next_line and not re.match(rf"(?i)^\\s*(?:{label_pattern}|المساحة|النوع|المنطقة|الموقع)\\b", next_line):
+            if next_line and not re.match(rf"(?i)^\s*(?:{label_pattern}|المساحة|النوع|المنطقة|الموقع)\b", next_line):
                 return next_line
 
-    # HTML feeds sometimes concatenate labels with their value.
     match = re.search(
-        rf"(?i)(?:{label_pattern})\\s*(?:[:：\\-])?\\s*([0-9٠-٩][0-9٠-٩,،٬.\\s]*(?:جنيه(?:\\s*مصري)?|ريال|درهم|دولار|EGP|SAR|AED|USD)?)",
-        text or "",
-    )
-    return match.group(1).strip() if match else ""
-(text: str) -> str:
-    value = extract_field(text, ["السعر", "الثمن", "Price", "Asking price"])
-    if value:
-        return value
-    # Recognize currency amounts only when they are explicitly attached to a price label.
-    match = re.search(
-        r"(?i)(?:السعر|الثمن|price)\s*[:：\-]?\s*([0-9٠-٩][0-9٠-٩,،٬.\s]*(?:جنيه|جنيه مصري|ريال|درهم|دولار|EGP|SAR|AED|USD)?)",
+        rf"(?i)(?:{label_pattern})\s*(?:[:：\-])?\s*([0-9٠-٩][0-9٠-٩,،٬.\s]*(?:جنيه(?:\s*مصري)?|ريال|درهم|دولار|EGP|SAR|AED|USD)?)",
         text or "",
     )
     return match.group(1).strip() if match else ""
