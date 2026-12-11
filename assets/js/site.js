@@ -267,7 +267,10 @@
   }
 
   function normalizePhone(value) {
-    return String(value || "").replace(/[^\d]/g, "");
+    return String(value || "")
+      .replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)))
+      .replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)))
+      .replace(/[^\d]/g, "");
   }
 
   async function submitPropertyLead(event) {
