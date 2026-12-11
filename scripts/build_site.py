@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPTS))
 
-from menzely.catalog import STARTER_PROPERTIES
+from menzely.catalog import SOURCED_PROPERTIES
 from menzely.feed import fetch_posts
 from menzely.render import generate_site
 
@@ -21,7 +21,7 @@ def load_catalogue() -> tuple[list[dict], str]:
     except Exception as error:
         live_posts = []
         warning = str(error)
-        print("Blogger feed is unavailable; retaining the starter catalogue:", warning)
+        print("Blogger feed is unavailable; retaining the sourced catalogue:", warning)
 
     merged: list[dict] = []
     seen = set()
@@ -31,7 +31,7 @@ def load_catalogue() -> tuple[list[dict], str]:
             merged.append(post)
             seen.add(key)
 
-    for post in STARTER_PROPERTIES:
+    for post in SOURCED_PROPERTIES:
         key = str(post["slug"]).strip().lower()
         if key not in seen:
             merged.append(dict(post))
