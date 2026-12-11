@@ -55,14 +55,10 @@ def icon(name: str) -> str:
 def header() -> str:
     return f"""<header class="site-header">
 <div class="header-row">
-<a class="brand" href="{BASE}/"><svg class="brand-mark" viewBox="0 0 100 36" fill="none" aria-hidden="true"><path d="M12 30 50 6 88 30" stroke="#E5B44B" stroke-width="4.5" stroke-linecap="round"/><path d="M26 27 50 12 74 27" stroke="#fff" stroke-width="2.5"/><rect x="65" y="9" width="5" height="9" rx="1" fill="#E5B44B"/></svg><span>منزلي</span></a>
-<div class="header-tools"><button id="language-toggle" class="language-button" type="button" aria-label="Change language">EN</button><a class="account-icon" href="{BASE}/account.html" aria-label="حسابي">{icon("user")}</a></div>
-</div></header>
-<nav class="top-nav" aria-label="التنقل الرئيسي">
-<a href="{BASE}/" data-ar="الرئيسية" data-en="Home">الرئيسية</a>
-<a href="{BASE}/properties.html" data-ar="العقارات" data-en="Properties">العقارات</a>
-<a href="{BASE}/add-property.html" data-ar="اعرض عقارك" data-en="List property">اعرض عقارك</a>
-</nav>"""
+<div class="header-tools"><a class="account-icon" href="{BASE}/account.html" aria-label="حسابي">{icon("user")}</a><button id="language-toggle" class="language-button" type="button" aria-label="Change language">EN</button></div>
+<a class="brand" href="{BASE}/"><span>منزلي</span><svg class="brand-mark" viewBox="0 0 100 48" fill="none" aria-hidden="true"><path d="M8 38 50 7 92 38" stroke="#F1C232" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M23 34 50 14 77 34" stroke="#fff" stroke-width="2.5"/><rect x="68" y="14" width="6" height="13" rx="1" fill="#F1C232"/><rect x="42" y="29" width="7" height="7" fill="#F1C232"/><rect x="52" y="29" width="7" height="7" fill="#F1C232"/></svg></a>
+<a class="menu-link" href="{BASE}/properties.html" aria-label="قائمة العقارات"><span></span><span></span><span></span></a>
+</div></header>"""
 
 
 def bottom_nav(active: str) -> str:
@@ -96,14 +92,14 @@ def page(title: str, description: str, path: str, body: str, page_id: str = "", 
 <link rel="icon" href="{BASE}/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{BASE}/assets/css/site.css?v=20261211.8">
+<link rel="stylesheet" href="{BASE}/assets/css/site.css?v=20261211.9">
 {schema}</head><body data-page="{esc(page_id)}"><div class="site-shell">
 {header()}{body}
 <footer class="site-footer">© {datetime.now().year} منزلي · <a href="{BASE}/privacy.html" data-ar="الخصوصية" data-en="Privacy">الخصوصية</a> · <a href="{BASE}/contact.html" data-ar="تواصل معنا" data-en="Contact">تواصل معنا</a></footer>
 {bottom_nav(active)}
 </div>
-{"<script type='module' src='"+BASE+"/firebase-client.js?v=20261211.8'></script>" if include_firebase else ""}
-<script defer src="{BASE}/assets/js/site.js?v=20261211.8"></script>
+{"<script type='module' src='"+BASE+"/firebase-client.js?v=20261211.9'></script>" if include_firebase else ""}
+<script defer src="{BASE}/assets/js/site.js?v=20261211.9"></script>
 </body></html>"""
 
 
@@ -245,29 +241,39 @@ def listing_page(posts: list[dict], title: str = "كل العقارات", descri
 
 
 def home_page(posts: list[dict]) -> str:
+    # Only the visual shell is new. Property cards always come from the live
+    # catalogue/Blogger pipeline; no sample properties or demo records here.
     cards = "".join(property_card(post) for post in posts[:12])
     if not cards:
-        cards = '<div class="page-empty">لا توجد عقارات منشورة حاليًا. أضف إعلانًا في مدونة منزلي ليظهر هنا.</div>'
+        cards = '<div class="page-empty">لا توجد عقارات منشورة حاليًا.</div>'
     categories = [
-        ("فلل", "Villas", "villas.html", "villa"),
+        ("محلات", "Shops", "shops.html", "shop"),
         ("أراضي", "Land", "lands.html", "land"),
         ("شقق", "Apartments", "apartments.html", "apartment"),
-        ("محلات", "Shops", "shops.html", "shop"),
+        ("فلل", "Villas", "villas.html", "villa"),
     ]
     category_html = "".join(
         f'<a class="category-button" href="{BASE}/{href}"><span class="category-icon">{icon(svg)}</span><span data-ar="{ar}" data-en="{en}">{ar}</span></a>'
         for ar, en, href, svg in categories
     )
-    wa = wa_link("السلام عليكم، أبحث عن عقار. النوع:\nالدولة:\nالمنطقة:\nالميزانية:\nشراء أم إيجار؟")
     hero_image = "https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1200&q=88"
-    body = f"""<main class="home-main"><section class="home-hero"><img src="{hero_image}" alt="منزل" onerror="this.style.display='none'"><div class="hero-shade"></div>
-<div class="hero-title"><strong data-ar="منزلي" data-en="Menzely">منزلي</strong><span data-ar="بيتك القادم يبدأ من هنا" data-en="Your next home starts here">بيتك القادم يبدأ من هنا</span></div>
-<div class="search-wrap"><div class="search-bar"><input id="property-search" type="search" placeholder="ابحث عن منطقة أو نوع عقار" data-ar-placeholder="ابحث عن منطقة أو نوع عقار" data-en-placeholder="Search area or property type"><select class="country-filter" aria-label="اختر الدولة">{country_options()}</select><button type="button" class="search-button" data-action="filter" aria-label="بحث">⌕</button></div></div>
+    body = f"""<main class="home-main">
+<section class="home-hero">
+<img src="{hero_image}" alt="منزل عصري" onerror="this.style.display='none'">
+<div class="hero-shade"></div>
+<div class="hero-title"><strong data-ar="منزلي" data-en="Menzely">منزلي</strong><span data-ar="للعقارات في مصر" data-en="Real estate in Egypt">للعقارات في مصر</span><p data-ar="ابحث عن بيت أحلامك بسهولة" data-en="Find your dream home with ease">ابحث عن بيت أحلامك بسهولة</p><i></i></div>
+<div class="search-wrap"><div class="search-bar">
+<select class="country-filter" aria-label="اختر الدولة">{country_options()}</select>
+<span class="search-divider"></span>
+<input id="property-search" type="search" placeholder="ابحث عن عقار في أي مدينة..." data-ar-placeholder="ابحث عن عقار في أي مدينة..." data-en-placeholder="Search property in any city...">
+<button type="button" class="search-button" data-action="filter" aria-label="بحث">{icon("search")}</button>
+</div></div>
 </section>
-<section class="section"><div class="section-heading"><div><h2 data-ar="تصفح الأقسام" data-en="Browse categories">تصفح الأقسام</h2><p data-ar="اختر نوع العقار الذي تبحث عنه" data-en="Choose the property type you need">اختر نوع العقار الذي تبحث عنه</p></div></div><div class="category-row">{category_html}</div></section>
-<section class="section compact"><div class="section-heading"><div><h2 data-ar="أحدث العقارات" data-en="Latest properties">أحدث العقارات</h2><p data-ar="فرص سوقية بأسعار وروابط من مصادرها الأصلية" data-en="View each property's details and price">شاهد تفاصيل كل عقار وسعره</p></div><a class="view-all" href="{BASE}/properties.html" data-ar="عرض الكل ←" data-en="View all →">عرض الكل ←</a></div><p id="listing-count" class="result-count">{len(posts)} عقارات</p><div class="property-grid">{cards}</div></section>
-<section class="market-sources section"><div class="section-heading"><div><h2 data-ar="تصفح إعلانات السوق من مصدرها" data-en="Browse market listings at their source">تصفح إعلانات السوق من مصدرها</h2><p data-ar="اعرف المصادر التي نرصد منها الفرص العقارية، وافتح الإعلان الأصلي من بطاقة كل وحدة." data-en="Explore our property sources and open the original listing from each property card.">اعرف المصادر التي نرصد منها الفرص العقارية، وافتح الإعلان الأصلي من بطاقة كل وحدة.</p></div></div><div class="market-source-grid"><a href="https://www.dubizzle.com.eg/properties/" target="_blank" rel="noopener noreferrer"><strong>دوبيزل مصر (OLX)</strong><span>عقارات للبيع والإيجار</span><small>تصفح المصدر ←</small></a><a href="https://www.propertyfinder.eg/en/buy/properties-for-sale.html" target="_blank" rel="noopener noreferrer"><strong>Property Finder</strong><span>عقارات للبيع في مصر</span><small>تصفح المصدر ←</small></a><a href="https://aqarmap.com.eg/" target="_blank" rel="noopener noreferrer"><strong>عقارماب</strong><span>بحث عن عقارات للبيع والإيجار</span><small>تصفح المصدر ←</small></a><a href="https://www.bayut.eg/en/" target="_blank" rel="noopener noreferrer"><strong>Bayut Egypt</strong><span>شقق وفلل للبيع والإيجار</span><small>تصفح المصدر ←</small></a><a href="https://novaterraegypt.com/ar/" target="_blank" rel="noopener noreferrer"><strong>Nova Terra</strong><span>عقارات ريسيل في الشيخ زايد</span><small>تصفح المصدر ←</small></a><a href="https://www.emlikk.com/" target="_blank" rel="noopener noreferrer"><strong>اِملِك</strong><span>إعلانات عقارية موثقة من الناشرين</span><small>تصفح المصدر ←</small></a></div><p class="market-source-note">بيانات كل وحدة مربوطة بصفحة الإعلان الأصلية. الصور التوضيحية داخل منزلي لا تمثل صورة العقار الفعلية، ويجب التأكد من التوفر والسعر من المصدر قبل اتخاذ قرار.</p></section>
-<section class="request-banner"><h2 data-ar="تبحث عن عقار بمواصفات معينة؟" data-en="Looking for a specific property?">تبحث عن عقار بمواصفات معينة؟</h2><p data-ar="أرسل نوع العقار والبلد والمنطقة والميزانية، وسنتابع طلبك." data-en="Send your type, country, area and budget and we will follow up.">أرسل نوع العقار والبلد والمنطقة والميزانية، وسنتابع طلبك.</p><a class="button-gold" href="{wa}" target="_blank" rel="noopener" data-ar="أرسل طلبك عبر واتساب" data-en="Send your request">أرسل طلبك عبر واتساب</a></section></main>"""
+<section class="category-section"><div class="category-row">{category_html}</div></section>
+<section class="section compact home-listings"><div class="section-heading"><div><h2 data-ar="أحدث العقارات" data-en="Latest properties">أحدث العقارات</h2></div><a class="view-all" href="{BASE}/properties.html" data-ar="عرض الكل ←" data-en="View all →">عرض الكل ←</a></div>
+<p id="listing-count" class="result-count">{len(posts)} عقارات</p><div class="property-grid">{cards}</div></section>
+<section class="market-sources section"><div class="section-heading"><div><h2 data-ar="تصفح إعلانات السوق من مصدرها" data-en="Browse market listings at their source">تصفح إعلانات السوق من مصدرها</h2><p data-ar="افتح الإعلان الأصلي وتأكد من التفاصيل مباشرة." data-en="Open the original listing and verify details directly.">افتح الإعلان الأصلي وتأكد من التفاصيل مباشرة.</p></div></div><div class="market-source-grid"><a href="https://www.dubizzle.com.eg/properties/" target="_blank" rel="noopener noreferrer"><strong>دوبيزل مصر (OLX)</strong><span>عقارات للبيع والإيجار</span><small>تصفح المصدر ←</small></a><a href="https://www.propertyfinder.eg/en/buy/properties-for-sale.html" target="_blank" rel="noopener noreferrer"><strong>Property Finder</strong><span>عقارات للبيع في مصر</span><small>تصفح المصدر ←</small></a><a href="https://aqarmap.com.eg/" target="_blank" rel="noopener noreferrer"><strong>عقارماب</strong><span>بحث عن عقارات للبيع والإيجار</span><small>تصفح المصدر ←</small></a><a href="https://www.bayut.eg/en/" target="_blank" rel="noopener noreferrer"><strong>Bayut Egypt</strong><span>شقق وفلل للبيع والإيجار</span><small>تصفح المصدر ←</small></a><a href="https://novaterraegypt.com/ar/" target="_blank" rel="noopener noreferrer"><strong>Nova Terra</strong><span>عقارات ريسيل في الشيخ زايد</span><small>تصفح المصدر ←</small></a><a href="https://www.emlikk.com/" target="_blank" rel="noopener noreferrer"><strong>اِملِك</strong><span>إعلانات عقارية موثقة من الناشرين</span><small>تصفح المصدر ←</small></a></div><p class="market-source-note">بيانات كل وحدة مرتبطة بصفحة مصدرها. الصور التوضيحية ليست صور الوحدة الفعلية.</p></section>
+</main>"""
     schema = {"@context": "https://schema.org", "@type": "WebSite", "name": "منزلي", "url": BASE + "/", "inLanguage": "ar-EG"}
     return page("منزلي | عقارات للبيع والإيجار", "تصفح العقارات وابحث حسب المنطقة والنوع والدولة.", "", body, active="home", jsonld=schema)
 
