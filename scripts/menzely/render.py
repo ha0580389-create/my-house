@@ -92,14 +92,14 @@ def page(title: str, description: str, path: str, body: str, page_id: str = "", 
 <link rel="icon" href="{BASE}/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{BASE}/assets/css/site.css?v=20261211.11">
+<link rel="stylesheet" href="{BASE}/assets/css/site.css?v=20261211.12">
 {schema}</head><body data-page="{esc(page_id)}"><div class="site-shell">
 {header()}{body}
 <footer class="site-footer">© {datetime.now().year} منزلي · <a href="{BASE}/privacy.html" data-ar="الخصوصية" data-en="Privacy">الخصوصية</a> · <a href="{BASE}/contact.html" data-ar="تواصل معنا" data-en="Contact">تواصل معنا</a></footer>
 {bottom_nav(active)}
 </div>
-{"<script type='module' src='"+BASE+"/firebase-client.js?v=20261211.11'></script>" if include_firebase else ""}
-<script defer src="{BASE}/assets/js/site.js?v=20261211.11"></script>
+{"<script type='module' src='"+BASE+"/firebase-client.js?v=20261211.12'></script>" if include_firebase else ""}
+<script defer src="{BASE}/assets/js/site.js?v=20261211.12"></script>
 </body></html>"""
 
 
@@ -129,7 +129,7 @@ def property_card(post: dict) -> str:
     location = post.get("location") or country
     images = post.get("images") or []
     image = f'<img loading="lazy" decoding="async" src="{esc(images[0])}" alt="{esc(title)}">' if images else '<div class="page-empty">صورة العقار غير متاحة</div>'
-    image_note = '<span class="image-disclosure">صورة توضيحية</span>' if post.get("image_is_illustrative") else ""
+    image_note = '<span class="image-disclosure">صورة استرشادية</span>' if post.get("image_is_illustrative") else ""
     slug = post.get("slug") or ident
     href = BASE + "/properties/" + urllib.parse.quote(slug) + ".html"
     status = post.get("status") or "تفاصيل الإعلان"
@@ -162,7 +162,7 @@ def property_page(post: dict) -> str:
     if not gallery:
         gallery = '<div class="page-empty">صور العقار غير متاحة حاليًا.</div>'
     image_disclosure = (
-        '<p class="image-disclosure-note">الصورة المعروضة توضيحية ومن تصميم منزلي، وليست صورة الوحدة الفعلية.</p>'
+        '<p class="image-disclosure-note">الصورة المعروضة صورة استرشادية للتصميم، وقد تختلف عن الوحدة الفعلية.</p>'
         if post.get("image_is_illustrative") else ""
     )
     fields = [
@@ -186,7 +186,7 @@ def property_page(post: dict) -> str:
 
     lead_form = f"""<section class="lead-panel" id="lead-request">
 <h2 data-ar="استفسر عن العقار من منزلي" data-en="Ask Menzely about this property">استفسر عن العقار من منزلي</h2>
-<p data-ar="أرسل اسمك ورقمك إلى فريق منزلي. نسجل الطلب ثم نفتح واتساب على رقم منزلي لمتابعة طلبك وتوجيهك إلى مصدر الإعلان." data-en="Share your name and phone with Menzely. We register your request, then open WhatsApp to follow up and direct you to the original source.">أرسل اسمك ورقمك إلى فريق منزلي. نسجل الطلب ثم نفتح واتساب على رقم منزلي لمتابعة طلبك وتوجيهك إلى مصدر الإعلان.</p>
+<p data-ar="أرسل اسمك ورقمك إلى فريق منزلي، وسيتواصل معك فريقنا لمساعدتك في معرفة التفاصيل وترتيب التواصل بشأن العقار." data-en="Share your name and phone with Menzely. Our team will help you with the property details and next steps.">أرسل اسمك ورقمك إلى فريق منزلي. نسجل الطلب ثم نفتح واتساب على رقم منزلي لمتابعة طلبك وتوجيهك إلى مصدر الإعلان.</p>
 <form id="property-lead-form" class="lead-form" data-property-id="{esc(post.get('id') or slug)}" data-property-code="{esc(code)}" data-property-title="{esc(title)}" data-seller-phone="{esc(seller_phone)}" data-fallback-phone="201016961083">
 <div class="form-field"><label for="buyer-name" data-ar="اسم العميل" data-en="Your name">اسم العميل</label><input id="buyer-name" name="buyerName" type="text" maxlength="80" required autocomplete="name" placeholder="الاسم بالكامل"></div>
 <div class="form-field"><label for="buyer-phone" data-ar="رقم هاتف العميل" data-en="Your phone number">رقم هاتف العميل</label><input id="buyer-phone" name="buyerPhone" type="tel" inputmode="tel" maxlength="20" required autocomplete="tel" placeholder="01xxxxxxxxx"></div>
@@ -249,7 +249,7 @@ def home_page(posts: list[dict]) -> str:
 <button type="button" class="search-button" data-action="filter" aria-label="بحث">{icon("search")}</button>
 </div></div>
 </section>
-<section class="home-trust-strip"><div><strong>{len(posts)}</strong><span data-ar="عقار معروض" data-en="Listed properties">عقار معروض</span></div><div><strong>24/7</strong><span data-ar="استقبال الاستفسارات" data-en="Inquiry support">استقبال الاستفسارات</span></div><div><strong>منزلي</strong><span data-ar="منصة عقارية مستقلة" data-en="Independent property platform">منصة عقارية مستقلة</span></div></section>
+<section class="home-trust-strip"><div><strong>{len(posts)}</strong><span data-ar="عقار معروض" data-en="Listed properties">عقار معروض</span></div><div><strong>واتساب</strong><span data-ar="تواصل مباشر" data-en="Direct contact">استقبال الاستفسارات</span></div><div><strong>منزلي</strong><span data-ar="منصة عقارية مستقلة" data-en="Independent property platform">منصة عقارية مستقلة</span></div></section>
 <section class="category-section"><div class="category-row">{category_html}</div></section>
 <section class="section compact home-listings"><div class="section-heading"><div><h2 data-ar="أحدث العقارات" data-en="Latest properties">أحدث العقارات</h2></div><a class="view-all" href="{BASE}/properties.html" data-ar="عرض الكل ←" data-en="View all →">عرض الكل ←</a></div>
 <p id="listing-count" class="result-count">{len(posts)} عقارات</p><div class="property-grid">{cards}</div></section>
