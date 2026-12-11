@@ -374,8 +374,7 @@ def build():
         print("Blogger feed warning (non-fatal):",feed_error)
     return 0
 
-if __name__=="__main__":
-    raise SystemExit(build())
+
 
 
 
@@ -591,3 +590,6 @@ def build():
     (OUT/"robots.txt").write_text("User-agent: *\nAllow: /\nSitemap: "+BASE+"/sitemap.xml\n",encoding="utf-8")
     print("Redesigned app-style website with",len(posts),"property cards.")
     return result
+
+if __name__ == "__main__":
+    raise SystemExit(build())
