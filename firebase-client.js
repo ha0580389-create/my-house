@@ -1,27 +1,22 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import {
-  getAuth,
-  setPersistence,
-  browserLocalPersistence,
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-  sendPasswordResetEmail,
-  signOut,
-  updateProfile,
-  onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import {
-  getFirestore,
-  doc,
-  setDoc,
-  getDoc,
-  addDoc,
-  collection,
-  query,
-  where,
-  getDocs,
-  serverTimestamp
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+/* Menzely Firebase bootstrap with visible error reporting if a CDN import fails. */
+window.MENZELY_FIREBASE_LOADING = true;
+(async function initializeMenzelyFirebase() {
+  try {
+    const [appModule, authModule, firestoreModule] = await Promise.all([
+      import("https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js"),
+      import("https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js"),
+      import("https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js")
+    ]);
+    const { initializeApp } = appModule;
+    const {
+      getAuth, setPersistence, browserLocalPersistence, createUserWithEmailAndPassword,
+      signInWithEmailAndPassword, sendPasswordResetEmail, signInAnonymously, signOut,
+      updateProfile, onAuthStateChanged
+    } = authModule;
+    const {
+      getFirestore, doc, setDoc, getDoc, addDoc, collection, query, where, getDocs,
+      serverTimestamp
+    } = firestoreModule;
 
 // Public web-app configuration. Protect data with Authentication and Firestore Rules.
 const firebaseConfig = {
@@ -187,6 +182,7 @@ const api = {
     const safeType = ["buyer", "owner", "broker"].includes(accountType) ? accountType : "buyer";
     const credential = await createUserWithEmailAndPassword(auth, email.trim(), password);
     beginUserSession(credential.user);
+    let profileSaved = true;
     try {
       await updateProfile(credential.user, { displayName: displayName.trim() });
       await setDoc(doc(db, "users", credential.user.uid), {
@@ -199,10 +195,10 @@ const api = {
         updatedAt: serverTimestamp()
       });
     } catch (error) {
-      error.menzelyAccountCreated = true;
-      throw error;
+      profileSaved = false;
+      console.error("Menzely: account exists but profile data could not be saved to Firestore.", error);
     }
-    return credential.user;
+    return { user: credential.user, profileSaved };
   },
 
   async signIn(email, password) {
@@ -213,6 +209,44 @@ const api = {
 
   async resetPassword(email) {
     await sendPasswordResetEmail(auth, email.trim());
+  },
+
+  async createPropertyLead({ propertyId, propertyCode, propertyTitle, buyerName, buyerPhone, buyerEmail = "" }) {
+    const safe = {
+      propertyId: String(propertyId || "").slice(0, 180),
+      propertyCode: String(propertyCode || "").slice(0, 24),
+      propertyTitle: String(propertyTitle || "").slice(0, 180),
+      buyerName: String(buyerName || "").trim().slice(0, 80),
+      buyerPhone: String(buyerPhone || "").replace(/[^0-9]/g, "").slice(0, 18),
+      buyerEmail: String(buyerEmail || "").trim().slice(0, 120)
+    };
+    if (!safe.propertyId || !safe.propertyCode || !safe.propertyTitle || !safe.buyerName || safe.buyerPhone.length < 8) {
+      throw new Error("بيانات طلب التواصل غير مكتملة.");
+    }
+
+    let user = auth.currentUser;
+    if (!user) {
+      const anonymousCredential = await signInAnonymously(auth);
+      user = anonymousCredential.user;
+    }
+
+    const leadRef = doc(collection(db, "propertyLeads"));
+    const leadCode = "LD-" + leadRef.id.slice(-8).toUpperCase();
+    await setDoc(leadRef, {
+      leadId: leadRef.id,
+      leadCode,
+      uid: user.uid,
+      propertyId: safe.propertyId,
+      propertyCode: safe.propertyCode,
+      propertyTitle: safe.propertyTitle,
+      buyerName: safe.buyerName,
+      buyerPhone: safe.buyerPhone,
+      buyerEmail: safe.buyerEmail,
+      source: "website",
+      status: "new",
+      createdAt: serverTimestamp()
+    });
+    return { id: leadRef.id, leadCode };
   },
 
   async signOut() {
@@ -263,3 +297,13 @@ const api = {
 window.MENZELY_FIREBASE_READY = Promise.resolve(api);
 window.MENZELY_FIREBASE_ERROR = null;
 window.dispatchEvent(new Event("menzely-firebase-ready"));
+
+  window.MENZELY_FIREBASE_LOADING = false;
+
+  } catch (error) {
+    window.MENZELY_FIREBASE_LOADING = false;
+    window.MENZELY_FIREBASE_ERROR = error;
+    console.error("Menzely: Firebase could not be initialized.", error);
+    window.dispatchEvent(new Event("menzely-firebase-error"));
+  }
+})();
