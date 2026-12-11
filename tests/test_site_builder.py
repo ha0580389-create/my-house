@@ -61,9 +61,32 @@ class FirestoreRulesTests(unittest.TestCase):
         self.assertIn("allow delete: if false", block)
 
 
+SAMPLE_PROPERTY = {
+    "id": "test-property-001",
+    "slug": "test-property-001",
+    "title": "عقار اختبار",
+    "title_en": "Test property",
+    "category": "فلل",
+    "type": "فيلا",
+    "country": "مصر",
+    "country_code": "EG",
+    "location": "الشيخ زايد - الجيزة",
+    "price": "",
+    "area": "400 م²",
+    "rooms": "5 غرف",
+    "baths": "3 حمامات",
+    "status": "للبيع",
+    "description": "بيانات اختبار آلية فقط وليست إعلانًا منشورًا.",
+    "images": [],
+    "contact": "201000000000",
+    "maps": "",
+    "starter_card": False,
+}
+
+
 class RenderingTests(unittest.TestCase):
     def test_card_shows_real_price_and_property_code(self):
-        post = dict(STARTER_PROPERTIES[0])
+        post = dict(SAMPLE_PROPERTY)
         post["price"] = "12,500,000 جنيه"
         card = property_card(post)
         self.assertIn("property-price", card)
@@ -78,7 +101,7 @@ class RenderingTests(unittest.TestCase):
         self.assertNotIn("تواصل لمعرفة السعر", card)
 
     def test_detail_page_uses_shared_assets_and_lead_form(self):
-        post = dict(STARTER_PROPERTIES[0])
+        post = dict(SAMPLE_PROPERTY)
         post["price"] = "12,500,000 جنيه"
         detail = property_page(post)
         self.assertIn("12,500,000 جنيه", detail)
@@ -104,7 +127,7 @@ class RenderingTests(unittest.TestCase):
         self.assertNotIn("firebase-client.js", page)
 
     def test_generated_detail_page_has_same_site_template(self):
-        post = dict(STARTER_PROPERTIES[0])
+        post = dict(SAMPLE_PROPERTY)
         post["price"] = "5,000,000 جنيه"
         with tempfile.TemporaryDirectory() as directory:
             generate_site([post], directory)
