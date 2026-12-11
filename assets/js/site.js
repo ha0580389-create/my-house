@@ -227,7 +227,9 @@
           throw new Error("أكمل البيانات المطلوبة واستخدم كلمة مرور من 6 أحرف على الأقل.");
         }
 
-        const result = await api.register(data);
+        const result = typeof api.registerWithResult === "function"
+          ? await api.registerWithResult(data)
+          : { user: await api.register(data), profileSaved: true };
         if (result && result.profileSaved === false) {
           showMessage(feedback, "تم إنشاء حساب الدخول، لكن تعذر حفظ الملف الشخصي في Firestore. الحساب موجود ويمكنك تسجيل الدخول.", "error");
         } else {
