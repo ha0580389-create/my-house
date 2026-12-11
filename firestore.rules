@@ -78,7 +78,6 @@ service cloud.firestore {
         && request.resource.data.leadId == leadId
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.leadCode is string
-        && request.resource.data.leadCode is string
         && request.resource.data.leadCode.size() == 11
         && request.resource.data.leadCode.matches('LD-[A-Z0-9]{8}')
         && request.resource.data.propertyId is string
