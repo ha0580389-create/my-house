@@ -189,7 +189,7 @@ img{max-width:100%;display:block}
 /* Source attribution and generated illustration disclosures */
 .property-image{position:relative}
 .image-disclosure{position:absolute;right:9px;bottom:9px;z-index:3;padding:3px 8px;border-radius:999px;background:rgba(7,29,59,.84);color:#fff;font-size:9px;font-weight:800}
-.property-source{margin-top:4px;color:#66758a;font-size:9px;font-weight:800}
+.property-source{display:inline-block;margin-top:4px;color:#2563eb;font-size:9px;font-weight:900;text-decoration:underline}
 .source-panel{margin:14px 0;padding:14px;border:1px solid #dbe3ed;border-radius:13px;background:#f8fafc;color:#526174;font-size:11px;line-height:1.9}
 .source-panel-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:7px;color:var(--navy)}
 .source-panel-head span{font-size:9px;color:var(--muted)}
