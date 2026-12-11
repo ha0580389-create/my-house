@@ -31,10 +31,10 @@ service cloud.firestore {
 
       allow update: if isOwner(userId)
         && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(['displayName', 'phone', 'updatedAt'])
+          .hasOnly(['displayName', 'phone', 'accountType', 'updatedAt'])
         && request.resource.data.uid == resource.data.uid
         && request.resource.data.email == resource.data.email
-        && request.resource.data.accountType == resource.data.accountType;
+        && request.resource.data.accountType in ['buyer', 'owner', 'broker'];
 
       // Account deletion will be implemented through a protected deletion workflow.
       allow delete: if false;

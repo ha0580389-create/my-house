@@ -96,14 +96,14 @@ def page(title: str, description: str, path: str, body: str, page_id: str = "", 
 <link rel="icon" href="{BASE}/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{BASE}/assets/css/site.css?v=20261211.4">
+<link rel="stylesheet" href="{BASE}/assets/css/site.css?v=20261211.5">
 {schema}</head><body data-page="{esc(page_id)}"><div class="site-shell">
 {header()}{body}
 <footer class="site-footer">© {datetime.now().year} منزلي · <a href="{BASE}/privacy.html" data-ar="الخصوصية" data-en="Privacy">الخصوصية</a> · <a href="{BASE}/contact.html" data-ar="تواصل معنا" data-en="Contact">تواصل معنا</a></footer>
 {bottom_nav(active)}
 </div>
-{"<script type='module' src='"+BASE+"/firebase-client.js'></script>" if include_firebase else ""}
-<script defer src="{BASE}/assets/js/site.js?v=20261211.4"></script>
+{"<script type='module' src='"+BASE+"/firebase-client.js?v=20261211.5'></script>" if include_firebase else ""}
+<script defer src="{BASE}/assets/js/site.js?v=20261211.5"></script>
 </body></html>"""
 
 
@@ -234,19 +234,41 @@ def home_page(posts: list[dict]) -> str:
 </section>
 <section class="section"><div class="section-heading"><div><h2 data-ar="تصفح الأقسام" data-en="Browse categories">تصفح الأقسام</h2><p data-ar="اختر نوع العقار الذي تبحث عنه" data-en="Choose the property type you need">اختر نوع العقار الذي تبحث عنه</p></div></div><div class="category-row">{category_html}</div></section>
 <section class="section compact"><div class="section-heading"><div><h2 data-ar="أحدث العقارات" data-en="Latest properties">أحدث العقارات</h2><p data-ar="شاهد تفاصيل كل عقار وسعره" data-en="View each property's details and price">شاهد تفاصيل كل عقار وسعره</p></div><a class="view-all" href="{BASE}/properties.html" data-ar="عرض الكل ←" data-en="View all →">عرض الكل ←</a></div><p id="listing-count" class="result-count">{len(posts)} عقارات</p><div class="property-grid">{cards}</div></section>
+<section class="market-sources section"><div class="section-heading"><div><h2 data-ar="تصفح إعلانات السوق من مصدرها" data-en="Browse market listings at their source">تصفح إعلانات السوق من مصدرها</h2><p data-ar="روابط مباشرة لمواقع عقارية تعرض السعر والصور وبيانات المعلن على صفحاتها الأصلية." data-en="Direct links to property platforms showing prices, photos and advertiser details on their original pages.">روابط مباشرة لمواقع عقارية تعرض السعر والصور وبيانات المعلن على صفحاتها الأصلية.</p></div></div><div class="market-source-grid"><a href="https://www.dubizzle.com.eg/properties/" target="_blank" rel="noopener noreferrer"><strong>دوبيزل مصر (OLX)</strong><span>عقارات للبيع والإيجار</span><small>فتح الإعلانات الأصلية ←</small></a><a href="https://www.propertyfinder.eg/en/buy/properties-for-sale.html" target="_blank" rel="noopener noreferrer"><strong>Property Finder</strong><span>عقارات للبيع في مصر</span><small>فتح الإعلانات الأصلية ←</small></a><a href="https://aqarmap.com.eg/" target="_blank" rel="noopener noreferrer"><strong>عقارماب</strong><span>بحث عن عقارات للبيع والإيجار</span><small>زيارة الموقع الأصلي ←</small></a></div><p class="market-source-note">الإعلانات في هذه الروابط تظل على مواقعها الأصلية. لا تُنسخ صورها أو أرقام أصحابها إلى منزلي من دون إذن نشر أو اتفاق ربط رسمي.</p></section>
 <section class="request-banner"><h2 data-ar="تبحث عن عقار بمواصفات معينة؟" data-en="Looking for a specific property?">تبحث عن عقار بمواصفات معينة؟</h2><p data-ar="أرسل نوع العقار والبلد والمنطقة والميزانية، وسنتابع طلبك." data-en="Send your type, country, area and budget and we will follow up.">أرسل نوع العقار والبلد والمنطقة والميزانية، وسنتابع طلبك.</p><a class="button-gold" href="{wa}" target="_blank" rel="noopener" data-ar="أرسل طلبك عبر واتساب" data-en="Send your request">أرسل طلبك عبر واتساب</a></section></main>"""
     schema = {"@context": "https://schema.org", "@type": "WebSite", "name": "منزلي", "url": BASE + "/", "inLanguage": "ar-EG"}
     return page("منزلي | عقارات للبيع والإيجار", "تصفح العقارات وابحث حسب المنطقة والنوع والدولة.", "", body, active="home", jsonld=schema)
 
 
 def account_page() -> str:
-    body = f"""<main class="account-card"><h1 data-ar="حسابك في منزلي" data-en="Your Menzely account">حسابك في منزلي</h1><p data-ar="سجّل الدخول أو أنشئ حسابًا جديدًا للمتابعة." data-en="Log in or create an account to continue.">سجّل الدخول أو أنشئ حسابًا جديدًا للمتابعة.</p>
-<div id="account-welcome" class="auth-message success" hidden></div>
+    body = """<main class="account-card">
+<h1 data-ar="حسابك في منزلي" data-en="Your Menzely account">حسابك في منزلي</h1>
+<p data-ar="سجّل الدخول لإدارة بياناتك وطلباتك." data-en="Sign in to manage your profile and requests.">سجّل الدخول لإدارة بياناتك وطلباتك.</p>
+<div id="auth-entry">
 <div class="auth-tabs"><button id="auth-login-tab" class="active-login" type="button" data-ar="تسجيل الدخول" data-en="Log in">تسجيل الدخول</button><button id="auth-register-tab" type="button" data-ar="إنشاء حساب" data-en="Create account">إنشاء حساب</button></div>
-<form id="login-form" class="auth-form"><div><label for="login-email" data-ar="البريد الإلكتروني" data-en="Email">البريد الإلكتروني</label><input id="login-email" type="email" required autocomplete="email"></div><div><label for="login-password" data-ar="كلمة المرور" data-en="Password">كلمة المرور</label><input id="login-password" type="password" required minlength="6" autocomplete="current-password"></div><button class="auth-submit login" type="submit" data-ar="تسجيل الدخول" data-en="Log in">تسجيل الدخول</button><button id="reset-password" type="button" style="border:0;background:transparent;color:#2563eb;font-size:10px;font-weight:800" data-ar="نسيت كلمة المرور؟" data-en="Forgot password?">نسيت كلمة المرور؟</button></form>
-<form id="register-form" class="auth-form" hidden><div><label for="register-name" data-ar="الاسم بالكامل" data-en="Full name">الاسم بالكامل</label><input id="register-name" required autocomplete="name"></div><div><label for="register-phone" data-ar="رقم الهاتف" data-en="Phone number">رقم الهاتف</label><input id="register-phone" required autocomplete="tel" inputmode="tel"></div><div><label for="register-email" data-ar="البريد الإلكتروني" data-en="Email">البريد الإلكتروني</label><input id="register-email" type="email" required autocomplete="email"></div><div><label for="register-type" data-ar="نوع الحساب" data-en="Account type">نوع الحساب</label><select id="register-type"><option value="buyer" data-ar="باحث عن عقار" data-en="Property seeker">باحث عن عقار</option><option value="owner" data-ar="مالك عقار" data-en="Property owner">مالك عقار</option><option value="broker" data-ar="وسيط عقاري" data-en="Real estate broker">وسيط عقاري</option></select></div><div><label for="register-password" data-ar="كلمة المرور (6 أحرف على الأقل)" data-en="Password (6+ characters)">كلمة المرور (6 أحرف على الأقل)</label><input id="register-password" type="password" required minlength="6" autocomplete="new-password"></div><button class="auth-submit register" type="submit" data-ar="إنشاء حساب جديد" data-en="Create account">إنشاء حساب جديد</button></form>
-<div id="auth-message" class="auth-message" role="status" aria-live="polite"></div></main>"""
-    return page("حسابي | منزلي", "تسجيل الدخول أو إنشاء حساب في منصة منزلي.", "account.html", body, page_id="account", robots="noindex,follow", active="account", include_firebase=True)
+<form id="login-form" class="auth-form"><div><label for="login-email" data-ar="البريد الإلكتروني" data-en="Email">البريد الإلكتروني</label><input id="login-email" type="email" required autocomplete="email"></div><div><label for="login-password" data-ar="كلمة المرور" data-en="Password">كلمة المرور</label><input id="login-password" type="password" required minlength="6" autocomplete="current-password"></div><button class="auth-submit login" type="submit" data-ar="تسجيل الدخول" data-en="Log in">تسجيل الدخول</button><button id="reset-password" type="button" class="auth-link" data-ar="نسيت كلمة المرور؟" data-en="Forgot password?">نسيت كلمة المرور؟</button></form>
+<form id="register-form" class="auth-form" hidden><div><label for="register-name" data-ar="الاسم بالكامل" data-en="Full name">الاسم بالكامل</label><input id="register-name" required autocomplete="name"></div><div><label for="register-phone" data-ar="رقم الهاتف" data-en="Phone number">رقم الهاتف</label><input id="register-phone" required autocomplete="tel" inputmode="tel"></div><div><label for="register-email" data-ar="البريد الإلكتروني" data-en="Email">البريد الإلكتروني</label><input id="register-email" type="email" required autocomplete="email"></div><div><label for="register-type" data-ar="نوع الحساب" data-en="Account type">نوع الحساب</label><select id="register-type"><option value="buyer" data-ar="باحث عن عقار" data-en="Property seeker">باحث عن عقار</option><option value="owner" data-ar="مالك عقار / بائع" data-en="Owner / Seller">مالك عقار / بائع</option><option value="broker" data-ar="وسيط عقاري / تاجر" data-en="Real estate broker">وسيط عقاري / تاجر</option></select></div><div><label for="register-password" data-ar="كلمة المرور (6 أحرف على الأقل)" data-en="Password (6+ characters)">كلمة المرور (6 أحرف على الأقل)</label><input id="register-password" type="password" required minlength="6" autocomplete="new-password"></div><button class="auth-submit register" type="submit" data-ar="إنشاء حساب جديد" data-en="Create account">إنشاء حساب جديد</button></form>
+</div>
+<section id="account-dashboard" class="account-dashboard" hidden>
+<div class="account-user-head"><div class="account-avatar">م</div><div class="account-user-copy"><strong data-ar="حسابك نشط" data-en="Your account is active">حسابك نشط</strong><span id="account-email"></span><small id="account-type-label"></small></div><button id="account-logout" type="button" class="account-logout" data-ar="تسجيل الخروج" data-en="Sign out">تسجيل الخروج</button></div>
+<section class="account-settings-section"><h2 data-ar="ضبط الحساب" data-en="Account settings">ضبط الحساب</h2>
+<form id="account-profile-form" class="auth-form">
+<div><label for="account-profile-name" data-ar="اسم الحساب" data-en="Account name">اسم الحساب</label><input id="account-profile-name" required minlength="2" maxlength="80" autocomplete="name"></div>
+<div><label for="account-profile-phone" data-ar="رقم الهاتف" data-en="Phone number">رقم الهاتف</label><input id="account-profile-phone" type="tel" inputmode="tel" required autocomplete="tel"></div>
+<div><label for="account-profile-type" data-ar="نوع الحساب: مشتري أم تاجر؟" data-en="Account type: buyer or seller?">نوع الحساب: مشتري أم تاجر؟</label><select id="account-profile-type"><option value="buyer">مشتري / باحث عن عقار</option><option value="owner">تاجر / مالك عقار</option><option value="broker">تاجر / وسيط عقاري</option></select></div>
+<button class="auth-submit login" type="submit" data-ar="حفظ بيانات الحساب" data-en="Save account details">حفظ بيانات الحساب</button>
+</form></section>
+<section class="account-settings-section"><h2 data-ar="تغيير كلمة المرور" data-en="Change password">تغيير كلمة المرور</h2>
+<form id="change-password-form" class="auth-form">
+<div><label for="account-current-password" data-ar="كلمة المرور الحالية" data-en="Current password">كلمة المرور الحالية</label><input id="account-current-password" type="password" required autocomplete="current-password"></div>
+<div><label for="account-new-password" data-ar="كلمة المرور الجديدة" data-en="New password">كلمة المرور الجديدة</label><input id="account-new-password" type="password" required minlength="6" autocomplete="new-password"></div>
+<div><label for="account-confirm-password" data-ar="تأكيد كلمة المرور الجديدة" data-en="Confirm new password">تأكيد كلمة المرور الجديدة</label><input id="account-confirm-password" type="password" required minlength="6" autocomplete="new-password"></div>
+<button class="auth-submit register" type="submit" data-ar="تغيير كلمة المرور" data-en="Update password">تغيير كلمة المرور</button>
+</form></section>
+</section>
+<div id="auth-message" class="auth-message" role="status" aria-live="polite"></div>
+</main>"""
+    return page("حسابي | منزلي", "تسجيل الدخول وإدارة بيانات الحساب في منصة منزلي.", "account.html", body, page_id="account", robots="noindex,follow", active="account", include_firebase=True)
 
 
 def favorites_page(posts: list[dict]) -> str:

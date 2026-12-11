@@ -175,6 +175,11 @@ def fetch_posts(timeout: int = 25) -> list[dict]:
         if not category and not any((location, price, area, rooms, bathrooms, status)) and not images:
             continue
 
+        # Do not publish incomplete offers as live listings. Price and a direct
+        # advertiser contact must be explicitly present in the submitted post.
+        if not price or not contact:
+            continue
+
         ident = (entry.get("id") or {}).get("$t", "")
         alternate = next((item.get("href") for item in entry.get("link", []) if item.get("rel") == "alternate"), "")
         published = (entry.get("published") or entry.get("updated") or {}).get("$t", "")

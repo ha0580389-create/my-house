@@ -11,7 +11,7 @@ window.MENZELY_FIREBASE_LOADING = true;
     const {
       getAuth, setPersistence, browserLocalPersistence, createUserWithEmailAndPassword,
       signInWithEmailAndPassword, sendPasswordResetEmail, signInAnonymously, signOut,
-      updateProfile, onAuthStateChanged
+      updateProfile, updatePassword, reauthenticateWithCredential, EmailAuthProvider, onAuthStateChanged
     } = authModule;
     const {
       getFirestore, doc, setDoc, getDoc, addDoc, collection, query, where, getDocs,
@@ -218,6 +218,45 @@ const api = {
 
   async resetPassword(email) {
     await sendPasswordResetEmail(auth, email.trim());
+  },
+
+  async updateMyProfile({ displayName, phone, accountType }) {
+    const user = auth.currentUser;
+    if (!user) {
+      const error = new Error("يجب تسجيل الدخول أولًا.");
+      error.code = "auth/unauthenticated";
+      throw error;
+    }
+    const safe = {
+      displayName: String(displayName || "").trim().slice(0, 80),
+      phone: String(phone || "").replace(/[^0-9]/g, "").slice(0, 18),
+      accountType: ["buyer", "owner", "broker"].includes(accountType) ? accountType : "buyer"
+    };
+    if (safe.displayName.length < 2 || safe.phone.length < 8) throw new Error("الاسم أو رقم الهاتف غير صحيح.");
+    const ref = doc(db, "users", user.uid);
+    const existing = await getDoc(ref);
+    if (existing.exists()) {
+      await setDoc(ref, { ...safe, updatedAt: serverTimestamp() }, { merge: true });
+    } else {
+      await setDoc(ref, {
+        uid: user.uid, ...safe, email: user.email || "",
+        createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+      });
+    }
+    await updateProfile(user, { displayName: safe.displayName });
+    return safe;
+  },
+
+  async changePassword(currentPassword, newPassword) {
+    const user = auth.currentUser;
+    if (!user || !user.email) {
+      const error = new Error("سجّل الدخول بالبريد وكلمة المرور أولًا.");
+      error.code = "auth/unauthenticated";
+      throw error;
+    }
+    const credential = EmailAuthProvider.credential(user.email, currentPassword);
+    await reauthenticateWithCredential(user, credential);
+    await updatePassword(user, newPassword);
   },
 
   async createPropertyLead({ propertyId, propertyCode, propertyTitle, buyerName, buyerPhone, buyerEmail = "" }) {

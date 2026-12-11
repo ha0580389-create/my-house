@@ -159,3 +159,29 @@ img{max-width:100%;display:block}
 
 .consent-line{display:flex;align-items:flex-start;gap:8px;color:#64748b;font-size:10px;line-height:1.8}
 .consent-line input{flex:0 0 auto;margin-top:3px;accent-color:var(--navy)}
+
+/* Signed-in account dashboard */
+.account-dashboard[hidden]{display:none!important}
+#auth-entry[hidden]{display:none!important}
+.auth-link{border:0;background:transparent;color:#2563eb;font-size:11px;font-weight:800;cursor:pointer;padding:7px}
+.account-dashboard{display:grid;gap:14px;margin-top:14px}
+.account-user-head{display:flex;align-items:center;gap:10px;padding:13px;border-radius:14px;background:#f4f7fb}
+.account-avatar{display:grid;flex:0 0 42px;width:42px;height:42px;place-items:center;border:2px solid var(--gold);border-radius:50%;background:#fff;color:var(--navy);font-weight:900;font-size:18px}
+.account-user-copy{display:grid;min-width:0;flex:1;gap:3px;color:var(--navy)}
+.account-user-copy strong{font-size:12px}
+.account-user-copy span,.account-user-copy small{overflow-wrap:anywhere;color:var(--muted);font-size:9px}
+.account-logout{border:1px solid #f3c6c6;border-radius:9px;background:#fff;color:#a12a2a;padding:8px 9px;font-size:10px;font-weight:900}
+.account-settings-section{padding:14px;border:1px solid var(--line);border-radius:13px;background:#fff}
+.account-settings-section h2{margin:0 0 12px;color:var(--navy);font-size:14px}
+.account-settings-section .auth-form{gap:11px}
+.account-settings-section .auth-form label{display:block;margin:0 0 4px;color:#536176;font-size:10px;font-weight:900}
+.account-settings-section .auth-form input,.account-settings-section .auth-form select{width:100%;padding:11px 12px;border:1px solid #e1e7ee;border-radius:10px;background:#fbfcfd;color:var(--navy);font-size:12px;outline:none}
+.account-settings-section .auth-form button:disabled{opacity:.65}
+.market-sources{padding:0 14px 12px}
+.market-source-grid{display:grid;grid-template-columns:1fr;gap:9px}
+.market-source-grid a{display:grid;gap:4px;padding:13px;border:1px solid var(--line);border-radius:13px;background:#fff;color:var(--navy)}
+.market-source-grid strong{font-size:13px}
+.market-source-grid span{font-size:10px;color:var(--muted)}
+.market-source-grid small{font-size:10px;font-weight:900;color:#a97716}
+.market-source-note{margin:9px 2px 0;color:var(--muted);font-size:9px;line-height:1.8}
+@media(min-width:520px){.market-source-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
