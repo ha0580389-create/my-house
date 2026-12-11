@@ -152,6 +152,7 @@
       "auth/wrong-password": "كلمة المرور غير صحيحة.",
       "auth/invalid-credential": "البريد الإلكتروني أو كلمة المرور غير صحيحين.",
       "auth/too-many-requests": "محاولات كثيرة. حاول مرة أخرى لاحقًا.",
+      "auth/requires-recent-login": "لأمان حسابك، سجّل الدخول مرة أخرى ثم أعد محاولة تغيير كلمة المرور.",
       "permission-denied": "تم رفض الحفظ من Firestore. راجع قواعد قاعدة البيانات.",
       "failed-precondition": "قاعدة Firestore غير مهيأة. أنشئ قاعدة البيانات ثم انشر ملف firestore.rules.",
       "not-found": "قاعدة Firestore غير موجودة أو لم يتم إعدادها بعد.",
@@ -183,6 +184,8 @@
   }
 
   function setAccountTab(mode) {
+    if (!$("#auth-entry") || !$("#account-dashboard")) return;
+    if (!$("#account-dashboard").hidden) return;
     const login = mode !== "register";
     const loginForm = $("#login-form");
     const registerForm = $("#register-form");
@@ -215,10 +218,16 @@
         const email = $("#login-email")?.value.trim() || "";
         const password = $("#login-password")?.value || "";
         const user = await api.signIn(email, password);
+        await refreshAccountView(api, user);
         showMessage(feedback,
-          (language === "en" ? "Signed in as " : "تم تسجيل الدخول باسم ") + (user.displayName || user.email || ""),
+          (language === "en" ? "Signed in as " : "تم تسجيل الدخول بنجاح باسم ") + (user.displayName || user.email || ""),
           "success");
       } else {
+        if (api.currentUser()) {
+          await refreshAccountView(api, api.currentUser());
+          showMessage(feedback, "أنت مسجل الدخول بالفعل. استخدم ضبط الحساب بدل إنشاء حساب جديد.", "error");
+          return;
+        }
         const data = {
           displayName: $("#register-name")?.value.trim() || "",
           phone: $("#register-phone")?.value.trim() || "",
@@ -233,10 +242,11 @@
         const result = typeof api.registerWithResult === "function"
           ? await api.registerWithResult(data)
           : { user: await api.register(data), profileSaved: true };
+        await refreshAccountView(api, result?.user || api.currentUser());
         if (result && result.profileSaved === false) {
-          showMessage(feedback, "تم إنشاء حساب الدخول، لكن تعذر حفظ الملف الشخصي في Firestore. الحساب موجود ويمكنك تسجيل الدخول.", "error");
+          showMessage(feedback, "تم إنشاء حساب الدخول، لكن تعذر حفظ الملف الشخصي. افتح ضبط الحساب واحفظ بياناتك مرة أخرى.", "error");
         } else {
-          showMessage(feedback, language === "en" ? "Your account has been created." : "تم إنشاء حسابك بنجاح.", "success");
+          showMessage(feedback, language === "en" ? "Your account has been created." : "تم إنشاء حسابك بنجاح، وفتحنا صفحة حسابك.", "success");
         }
       }
     } catch (error) {
@@ -266,6 +276,118 @@
       showMessage(feedback, firebaseErrorText(error), "error");
     } finally {
       if (button) button.disabled = false;
+    }
+  }
+
+  function accountTypeLabel(value) {
+    return ({
+      buyer: language === "en" ? "Property seeker" : "باحث عن عقار",
+      owner: language === "en" ? "Property owner / seller" : "مالك عقار / بائع",
+      broker: language === "en" ? "Real estate broker" : "وسيط عقاري"
+    })[value] || (language === "en" ? "Property seeker" : "باحث عن عقار");
+  }
+
+  async function refreshAccountView(api, user) {
+    const entry = $("#auth-entry");
+    const dashboard = $("#account-dashboard");
+    const welcome = $("#account-welcome");
+    if (!entry || !dashboard) return;
+    if (!user) {
+      entry.hidden = false;
+      dashboard.hidden = true;
+      setAccountTab("login");
+      if (welcome) welcome.hidden = true;
+      return;
+    }
+    let profile = null;
+    try { profile = await api.getProfile(user.uid); }
+    catch (error) { console.warn("Menzely: profile could not be loaded.", error); }
+    if (api.currentUser()?.uid !== user.uid) return;
+    entry.hidden = true;
+    dashboard.hidden = false;
+    if (welcome) welcome.hidden = true;
+    const nameField = $("#account-profile-name");
+    const phoneField = $("#account-profile-phone");
+    const typeField = $("#account-profile-type");
+    if (nameField) nameField.value = profile?.displayName || user.displayName || "";
+    if (phoneField) phoneField.value = profile?.phone || "";
+    if (typeField) typeField.value = profile?.accountType || "buyer";
+    const email = $("#account-email");
+    if (email) email.textContent = user.email || "حساب بدون بريد إلكتروني";
+    const typeLabel = $("#account-type-label");
+    if (typeLabel) typeLabel.textContent = accountTypeLabel(profile?.accountType || "buyer");
+    if (!profile) {
+      showMessage($("#auth-message"), "تم تسجيل الدخول، لكن ملف بيانات الحساب غير موجود أو لم يُحفظ. اكتب الاسم والهاتف ونوع الحساب ثم اضغط حفظ بيانات الحساب.", "error");
+    }
+  }
+
+  async function saveAccountProfile(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const button = $("button[type='submit']", form);
+    const originalText = button?.textContent || "";
+    try {
+      const api = await waitForFirebase();
+      if (!api.currentUser()) throw new Error("سجّل الدخول أولًا.");
+      const data = {
+        displayName: $("#account-profile-name")?.value.trim() || "",
+        phone: normalizePhone($("#account-profile-phone")?.value || ""),
+        accountType: $("#account-profile-type")?.value || "buyer"
+      };
+      if (data.displayName.length < 2) throw new Error("اكتب اسمًا صحيحًا.");
+      if (data.phone.length < 8 || data.phone.length > 15) throw new Error("اكتب رقم هاتف صحيحًا.");
+      if (!["buyer", "owner", "broker"].includes(data.accountType)) throw new Error("اختر نوع حساب صحيحًا.");
+      if (button) { button.disabled = true; button.textContent = "جارٍ حفظ بيانات الحساب…"; }
+      await api.updateMyProfile(data);
+      await refreshAccountView(api, api.currentUser());
+      showMessage($("#auth-message"), "تم تحديث بيانات حسابك بنجاح.", "success");
+    } catch (error) {
+      showMessage($("#auth-message"), firebaseErrorText(error), "error");
+    } finally {
+      if (button) { button.disabled = false; button.textContent = originalText; }
+    }
+  }
+
+  async function changeAccountPassword(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const button = $("button[type='submit']", form);
+    const originalText = button?.textContent || "";
+    const currentPassword = $("#account-current-password")?.value || "";
+    const newPassword = $("#account-new-password")?.value || "";
+    const confirmPassword = $("#account-confirm-password")?.value || "";
+    if (newPassword.length < 6) {
+      showMessage($("#auth-message"), "كلمة المرور الجديدة يجب ألا تقل عن 6 أحرف.", "error");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      showMessage($("#auth-message"), "تأكيد كلمة المرور الجديدة غير متطابق.", "error");
+      return;
+    }
+    try {
+      const api = await waitForFirebase();
+      if (button) { button.disabled = true; button.textContent = "جارٍ تغيير كلمة المرور…"; }
+      await api.changePassword(currentPassword, newPassword);
+      form.reset();
+      showMessage($("#auth-message"), "تم تغيير كلمة المرور بنجاح.", "success");
+    } catch (error) {
+      showMessage($("#auth-message"), firebaseErrorText(error), "error");
+    } finally {
+      if (button) { button.disabled = false; button.textContent = originalText; }
+    }
+  }
+
+  async function initialiseAccountPage() {
+    if (document.body.dataset.page !== "account") return;
+    try {
+      const api = await waitForFirebase();
+      await api.authReady;
+      await refreshAccountView(api, api.currentUser());
+      api.onAuthStateChanged((user) => {
+        refreshAccountView(api, user).catch((error) => showMessage($("#auth-message"), firebaseErrorText(error), "error"));
+      });
+    } catch (error) {
+      showMessage($("#auth-message"), firebaseErrorText(error), "error");
     }
   }
 
@@ -404,6 +526,18 @@
     $("#login-form")?.addEventListener("submit", (event) => submitAccountForm(event, "login"));
     $("#register-form")?.addEventListener("submit", (event) => submitAccountForm(event, "register"));
     $("#reset-password")?.addEventListener("click", resetPassword);
+    $("#account-profile-form")?.addEventListener("submit", saveAccountProfile);
+    $("#change-password-form")?.addEventListener("submit", changeAccountPassword);
+    $("#account-logout")?.addEventListener("click", async () => {
+      try {
+        const api = await waitForFirebase();
+        await api.signOut();
+        await refreshAccountView(api, null);
+        showMessage($("#auth-message"), "تم تسجيل الخروج من حسابك.", "success");
+      } catch (error) {
+        showMessage($("#auth-message"), firebaseErrorText(error), "error");
+      }
+    });
 
     $("#property-lead-form")?.addEventListener("submit", submitPropertyLead);
     $("#add-property-form")?.addEventListener("submit", submitOwnerListing);
@@ -415,6 +549,7 @@
     bindEvents();
     applyLanguage(language);
     filterListings();
+    initialiseAccountPage();
   }
 
   window.filterListings = filterListings;
