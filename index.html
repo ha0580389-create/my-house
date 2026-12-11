@@ -125,7 +125,18 @@ function ensureFrame(name) {
   frame.title = 'منزلي - ' + name;
   frame.setAttribute('loading', 'lazy');
   frame.setAttribute('allow', 'fullscreen; clipboard-read; clipboard-write; geolocation');
-  frame.srcdoc = decodePage(payload);
+  let pageHtml = decodePage(payload);
+  // Make every embedded screen fill the available viewport on phones, tablets and desktops.
+  pageHtml = pageHtml
+    .replaceAll('sm:max-w-[412px]', 'sm:max-w-none')
+    .replaceAll('sm:h-[850px]', 'sm:h-[100dvh]')
+    .replaceAll('sm:rounded-[44px]', 'sm:rounded-none')
+    .replaceAll('sm:border-[10px]', 'sm:border-0')
+    .replaceAll('sm:p-4', 'sm:p-0')
+    .replace('max-width:440px;margin:auto', 'width:100%;max-width:none;margin:0');
+  pageHtml = pageHtml.replace('</head>',
+    '<style>html,body{width:100%!important;min-height:100%!important;margin:0!important;padding:0!important}.screen{width:100%!important;max-width:none!important;margin:0!important}</style></head>');
+  frame.srcdoc = pageHtml;
   app.appendChild(frame);
   frames[name] = frame;
   return frame;
