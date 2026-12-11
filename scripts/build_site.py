@@ -591,5 +591,335 @@ def build():
     print("Redesigned app-style website with",len(posts),"property cards.")
     return result
 
+
+# MENZELY_SIMPLE_ACCOUNT_REFINEMENT
+# Live listings only: no illustrative/sample properties are inserted into the catalogue.
+def load_posts():
+    try:
+        live = _original_load_posts()
+    except Exception as exc:
+        print("Blogger feed unavailable; no live property cards can be built:", exc)
+        live = []
+    country_codes={"مصر":"EG","Egypt":"EG","الإمارات":"AE","الإمارات العربية المتحدة":"AE","UAE":"AE","السعودية":"SA","المملكة العربية السعودية":"SA","Saudi Arabia":"SA","قطر":"QA","Qatar":"QA"}
+    for p in live:
+        country=p.get("country") or "مصر"
+        p["country"]=country
+        p["country_code"]=country_codes.get(country,"EG")
+        p["demo"]=False
+    return live
+
+def demo_properties():
+    return []
+
+APP_CSS = r"""
+:root{--n:#071d3b;--g:#e5b44b;--blue:#2563eb;--paper:#f7f8fa;--muted:#718096;--line:#e7ebf0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#edf0f4;color:#172438;font-family:'Cairo',Tahoma,Arial,sans-serif;line-height:1.65}
+a{color:inherit;text-decoration:none}button,input,select{font:inherit}img{max-width:100%;display:block}
+.app-shell{position:relative;width:min(100%,560px);min-height:100vh;margin:0 auto;background:var(--paper);box-shadow:0 0 30px rgba(7,29,59,.1);padding-bottom:82px;overflow:hidden}
+.app-header{position:sticky;top:0;z-index:60;background:var(--n);color:#fff;padding:11px 15px;border-bottom:2px solid var(--g)}
+.app-header-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.app-brand{display:flex;align-items:center;gap:7px;color:var(--g);font-size:23px;font-weight:900;white-space:nowrap}.app-brand svg{width:38px;height:28px}
+.header-tools{display:flex;align-items:center;gap:9px}
+.lang-toggle{height:34px;min-width:38px;padding:0 8px;border:1px solid #ffffff40;border-radius:10px;background:#102e52;color:#fff;font-size:11px;font-weight:900;cursor:pointer}
+.account-icon{width:39px;height:39px;display:grid;place-items:center;border-radius:50%;background:#fff;color:var(--n);border:2px solid var(--g)}
+.account-icon svg{width:22px;height:22px}
+.top-category-nav{display:flex;align-items:center;justify-content:center;gap:18px;padding:9px 12px;background:#fff;border-bottom:1px solid var(--line);white-space:nowrap;overflow:auto}
+.top-category-nav a{font-size:11px;font-weight:800;color:#526174}
+.top-category-nav a:hover{color:var(--n)}
+.home-main{padding-bottom:16px}
+.app-hero{position:relative;height:310px;background:var(--n);overflow:visible}
+.app-hero>img{width:100%;height:100%;object-fit:cover}
+.app-hero-shade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(4,19,38,.92),rgba(4,19,38,.08) 72%)}
+.hero-glass{position:absolute;right:16px;bottom:72px;background:rgba(7,29,59,.76);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.2);border-radius:15px;padding:10px 13px;color:#fff}
+.hero-glass strong{display:block;color:var(--g);font-size:19px}.hero-glass span{font-size:11px;color:#f1f5f9}
+.hero-search-wrap{position:absolute;left:13px;right:13px;bottom:-29px;z-index:5}
+.hero-search{display:grid;grid-template-columns:minmax(0,1fr) 88px 42px;align-items:center;gap:6px;background:#fff;border:1px solid #e6eaf0;border-radius:18px;padding:7px;box-shadow:0 8px 22px rgba(7,29,59,.15)}
+.hero-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--n);font-size:12px;padding:8px}
+.hero-search select{width:100%;min-width:0;height:38px;border:1px solid #e6eaf0;border-radius:11px;background:#f8fafc;color:#46566c;font-size:10px;padding:0 5px}
+.hero-search button{width:40px;height:40px;border:0;border-radius:12px;background:var(--g);color:var(--n);font-size:21px;font-weight:900;cursor:pointer}
+.app-section{padding:43px 14px 7px}.app-section.compact{padding-top:19px}
+.app-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.app-section-head h2{margin:0;font-size:17px;font-weight:900;color:var(--n)}
+.app-section-head p{margin:2px 0 0;color:var(--muted);font-size:10px}
+.app-text-link{font-size:11px;font-weight:900;color:#2563eb}
+.category-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;text-align:center}
+.category-tile{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:transparent;padding:2px 0 4px;cursor:pointer;min-width:0}
+.category-circle{width:61px;height:61px;border-radius:50%;background:#fff;border:1px solid var(--line);box-shadow:0 3px 12px rgba(7,29,59,.06);display:grid;place-items:center;color:var(--n)}
+.category-tile.active .category-circle{border:2px solid var(--g);background:#fffaf0}
+.category-circle svg{width:27px;height:27px}.category-tile span{font-size:11px;font-weight:800;color:#526174}
+.property-list,.listings{display:grid;grid-template-columns:1fr;gap:13px}
+.property-card{position:relative;background:#fff;border:1px solid #edf0f4;border-radius:19px;overflow:hidden;box-shadow:0 5px 18px rgba(7,29,59,.07);display:flex;flex-direction:column;min-width:0}
+.property-image{height:190px;position:relative;background:#e7ebf0;overflow:hidden}.property-image img{width:100%;height:100%;object-fit:cover}
+.property-image:after{content:"";position:absolute;inset:auto 0 0;height:65px;background:linear-gradient(0deg,rgba(0,0,0,.65),transparent)}
+.property-status{position:absolute;top:10px;right:10px;z-index:2;padding:5px 9px;border-radius:999px;background:rgba(7,29,59,.85);color:#fff;font-size:9px;font-weight:900}
+.property-price-overlay{position:absolute;bottom:9px;left:12px;z-index:2;color:var(--g);font-size:16px;font-weight:900;text-shadow:0 2px 5px #000}
+.property-body{padding:12px 14px 14px;text-align:start}.property-body h3{margin:0;color:var(--n);font-size:15px;font-weight:900;line-height:1.5}
+.property-place{margin-top:4px;color:var(--muted);font-size:10px;font-weight:700}
+.property-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:9px;color:#607086;font-size:10px;font-weight:800}
+.property-actions{display:flex;gap:8px;margin-top:12px}.property-actions a{flex:1;text-align:center;padding:9px 8px;border-radius:11px;font-size:10px;font-weight:900}
+.property-open{background:#eef2f7;color:var(--n)}.property-contact{background:var(--g);color:var(--n)}
+.property-card[hidden]{display:none!important}
+.request-banner{margin:17px 14px 8px;border-radius:19px;padding:17px;background:linear-gradient(135deg,#071d3b,#0d3d66);color:#fff}
+.request-banner h2{margin:0 0 5px;color:var(--g);font-size:16px}.request-banner p{margin:0 0 11px;color:#e5edf6;font-size:11px}
+.request-banner a{display:inline-flex;background:var(--g);color:var(--n);font-size:11px;font-weight:900;border-radius:11px;padding:9px 13px}
+.app-bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);z-index:80;width:min(100%,560px);height:70px;background:rgba(255,255,255,.98);border-top:1px solid #e8ecf1;box-shadow:0 -4px 15px rgba(7,29,59,.06);display:flex;align-items:center;justify-content:space-around;padding:6px 6px max(6px,env(safe-area-inset-bottom))}
+.app-bottom-nav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#8793a3;font-size:9px;font-weight:800}.app-bottom-nav a.current{color:var(--n)}
+.app-bottom-nav svg{width:21px;height:21px}.app-bottom-nav .plus-link{flex:1.1;margin-top:-16px;color:var(--n)}
+.app-bottom-nav .plus-link i{width:47px;height:47px;border-radius:50%;border:3px solid #fff;background:var(--g);box-shadow:0 4px 14px rgba(7,29,59,.17);display:grid;place-items:center;font-style:normal;font-size:25px;font-weight:500}
+.app-footer{padding:14px 12px 10px;text-align:center;color:#8b97a6;font-size:10px}
+.page-hero{background:linear-gradient(120deg,#071d3b,#123e68);color:white;padding:22px 17px;border-radius:0 0 20px 20px}
+.page-hero h1{font-size:20px;margin:0 0 5px}.page-hero p{margin:0;color:#dce6f1;font-size:11px}
+.section{padding:18px 14px}.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.section-head h2{font-size:17px;margin:0;color:var(--n)}.section-head p{font-size:10px;color:var(--muted);margin:3px 0 0}
+.detail-layout{display:grid;grid-template-columns:1fr;gap:12px;padding:12px 14px}
+.detail-main,.detail-side{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px}
+.detail-gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.detail-gallery img{width:100%;height:140px;object-fit:cover;border-radius:10px}
+.field-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin:13px 0}
+.field{background:#f5f7fa;padding:9px;border-radius:10px;font-size:10px;color:var(--muted)}.field b{display:block;color:var(--n);font-size:11px}
+.content{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin:11px 14px}
+.content h2,.content h3{color:var(--n);font-size:15px}.content p,.content li{color:#526174;font-size:11px;line-height:2}
+.note{background:#fff8e7;border:1px solid #f2dfb6;border-radius:11px;padding:9px;color:#76551c;font-size:10px;line-height:1.8}
+.search{display:grid;grid-template-columns:minmax(0,1fr) 90px 42px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px;gap:6px}
+.search input{width:100%;min-width:0;border:0;outline:0;padding:8px;font-size:11px}.search select{height:36px;border:1px solid var(--line);border-radius:9px;background:#f8fafc;font-size:10px;padding:0 4px}
+.search button{height:36px;border:0;border-radius:9px;background:var(--g);color:var(--n);font-size:11px;font-weight:900}
+.btn,.btn-dark,.btn-outline{display:inline-flex;align-items:center;justify-content:center;border-radius:11px;padding:9px 13px;font-size:11px;font-weight:900}
+.btn{background:var(--g);color:var(--n)}.btn-dark{background:var(--n);color:#fff}.btn-outline{background:#f0f3f7;color:var(--n);border:1px solid #e1e7ee}
+.account-page{padding:22px 16px 35px}
+.account-card{background:#fff;border:1px solid var(--line);border-radius:19px;padding:18px;box-shadow:0 6px 22px rgba(7,29,59,.06)}
+.account-card h1{margin:0;color:var(--n);font-size:21px}.account-card>p{margin:5px 0 17px;color:var(--muted);font-size:11px}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:5px;background:#f1f4f8;border-radius:12px;margin:14px 0}
+.auth-tabs button{padding:10px;border:0;border-radius:9px;font-size:11px;font-weight:900;cursor:pointer;color:#64748b;background:transparent}
+.auth-tabs button.active-login{background:var(--g);color:var(--n)}.auth-tabs button.active-register{background:var(--blue);color:#fff}
+.auth-form{display:grid;gap:10px}.auth-form[hidden]{display:none}
+.auth-form label{font-size:10px;font-weight:900;color:#536176;display:block;margin:0 0 4px}
+.auth-form input,.auth-form select{width:100%;padding:11px 12px;border:1px solid #e1e7ee;border-radius:10px;background:#fbfcfd;color:var(--n);font-size:12px;outline:none}
+.auth-form input:focus,.auth-form select:focus{border-color:var(--n)}
+.auth-submit{border:0;padding:12px;border-radius:10px;font-size:12px;font-weight:900;cursor:pointer;margin-top:4px}
+.auth-submit.login{background:var(--g);color:var(--n)}.auth-submit.register{background:var(--blue);color:#fff}
+.auth-message{display:none;margin:10px 0 0;padding:10px;border-radius:10px;font-size:10px;line-height:1.8;background:#f1f5f9;color:#334155}
+.auth-message.show{display:block}.auth-message.error{background:#fff1f2;color:#9f1239}.auth-message.success{background:#ecfdf5;color:#166534}
+@media(min-width:700px){body{padding:16px 0}.app-shell{border-radius:24px;min-height:calc(100vh - 32px)}.app-header{border-radius:24px 24px 0 0}.app-hero{height:350px}.app-bottom-nav{border-radius:0 0 24px 24px}}
+@media(max-width:360px){.hero-search{grid-template-columns:minmax(0,1fr) 78px 38px}.hero-search button{width:36px;height:36px}.category-circle{width:55px;height:55px}.top-category-nav{gap:12px}}
+"""
+APP_JS = r"""
+(function(){
+'use strict';
+const $=(s,r=document)=>r.querySelector(s), $=(s,r=document)=>Array.from(r.querySelectorAll(s));
+let lang='ar';try{lang=localStorage.getItem('menzely_lang')||'ar';}catch(_){}
+function applyLang(next){
+ lang=next==='en'?'en':'ar';
+ document.documentElement.lang=lang;document.documentElement.dir=lang==='en'?'ltr':'rtl';
+ try{localStorage.setItem('menzely_lang',lang);}catch(_){}
+ $('[data-ar][data-en]').forEach(el=>el.textContent=el.getAttribute(lang==='en'?'data-en':'data-ar'));
+ $('[data-ar-placeholder][data-en-placeholder]').forEach(el=>el.placeholder=el.getAttribute(lang==='en'?'data-en-placeholder':'data-ar-placeholder'));
+ const b=$('#language-toggle');if(b)b.textContent=lang==='ar'?'EN':'عربي';
+ filterListings();
+}
+function filterListings(){
+ const q=(($('#property-search')?.value)||($('#listing-search')?.value)||'').trim().toLowerCase();
+ const country=$('.country-filter')?.value||'all',cat=$('#active-category')?.value||'all';
+ let count=0;
+ $('.property-card').forEach(card=>{
+  const text=(card.dataset.search||card.innerText).toLowerCase();
+  const show=(!q||text.includes(q))&&(country==='all'||card.dataset.country===country)&&(cat==='all'||card.dataset.category===cat);
+  card.hidden=!show;if(show)count++;
+ });
+ const result=$('#listing-count');if(result)result.textContent=lang==='en'?count+' properties':count+' عقارات';
+ $('[data-category-filter]').forEach(b=>b.classList.toggle('active',cat===b.dataset.categoryFilter));
+}
+function showAuthMessage(message,type){
+ const el=$('#auth-message');if(!el)return;
+ el.textContent=message;el.className='auth-message show '+(type||'');
+}
+async function authApi(){
+ if(window.MENZELY_FIREBASE_READY)return await window.MENZELY_FIREBASE_READY;
+ await new Promise((resolve,reject)=>{
+  const timer=setTimeout(()=>reject(new Error('Firebase لم يصبح جاهزًا.')),12000);
+  window.addEventListener('menzely-firebase-ready',()=>{clearTimeout(timer);resolve();},{once:true});
+ });
+ return await window.MENZELY_FIREBASE_READY;
+}
+function authError(error){
+ const errors={
+  'auth/email-already-in-use':'هذا البريد مسجل بالفعل.',
+  'auth/invalid-email':'البريد الإلكتروني غير صحيح.',
+  'auth/weak-password':'كلمة المرور يجب ألا تقل عن 6 أحرف.',
+  'auth/user-not-found':'لا يوجد حساب بهذا البريد.',
+  'auth/wrong-password':'كلمة المرور غير صحيحة.',
+  'auth/invalid-credential':'البريد أو كلمة المرور غير صحيحين.',
+  'auth/operation-not-allowed':'يجب تفعيل تسجيل الدخول بالبريد وكلمة المرور في Firebase.',
+  'auth/network-request-failed':'تعذر الاتصال بالإنترنت.'
+ };
+ return errors[error?.code]||'تعذر إكمال العملية. حاول مرة أخرى.';
+}
+function switchAccountTab(mode){
+ const login=mode!=='register';
+ const loginForm=$('#login-form'),registerForm=$('#register-form');
+ if(loginForm)loginForm.hidden=!login;if(registerForm)registerForm.hidden=login;
+ $('#auth-login-tab')?.classList.toggle('active-login',login);
+ $('#auth-register-tab')?.classList.toggle('active-register',!login);
+ const msg=$('#auth-message');if(msg){msg.className='auth-message';msg.textContent='';}
+}
+async function submitAccount(event,mode){
+ event.preventDefault();
+ const form=event.currentTarget,button=$('button[type="submit"]',form),old=button.textContent;
+ button.disabled=true;button.textContent=lang==='en'?'Please wait…':'جارٍ التنفيذ…';
+ try{
+  const api=await authApi();
+  if(mode==='login'){
+   const email=$('#login-email').value.trim(),password=$('#login-password').value;
+   const user=await api.signIn(email,password);
+   showAuthMessage(lang==='en'?'Signed in successfully.':'تم تسجيل الدخول بنجاح.','success');
+   const name=user.displayName||user.email||'';
+   const welcome=$('#account-welcome');
+   if(welcome){welcome.hidden=false;welcome.textContent=(lang==='en'?'Welcome, ':'مرحبًا، ')+name;}
+  }else{
+   const displayName=$('#register-name').value.trim(),phone=$('#register-phone').value.trim(),email=$('#register-email').value.trim(),password=$('#register-password').value,accountType=$('#register-type').value;
+   if(!displayName||!phone||!email||password.length<6)throw new Error('أكمل البيانات المطلوبة واستخدم كلمة مرور من 6 أحرف على الأقل.');
+   await api.register({displayName,phone,email,password,accountType});
+   showAuthMessage(lang==='en'?'Account created successfully.':'تم إنشاء الحساب بنجاح.','success');
+   $('#account-welcome')?.removeAttribute('hidden');
+   const welcome=$('#account-welcome');if(welcome)welcome.textContent=lang==='en'?'Your account is ready.':'تم إنشاء حسابك بنجاح.';
+  }
+ }catch(error){showAuthMessage(error.message&&error.code==null?error.message:authError(error),'error');}
+ finally{button.disabled=false;button.textContent=old;}
+}
+$('#language-toggle')?.addEventListener('click',()=>applyLang(lang==='ar'?'en':'ar'));
+$('.country-filter').forEach(select=>{
+ try{const saved=localStorage.getItem('menzely_country');if(saved)select.value=saved;}catch(_){}
+ select.addEventListener('change',()=>{
+  try{localStorage.setItem('menzely_country',select.value);}catch(_){}
+  $('.country-filter').forEach(other=>{other.value=select.value;});
+  filterListings();
+ });
+});
+$('#property-search')?.addEventListener('input',filterListings);
+$('#listing-search')?.addEventListener('input',filterListings);
+$('[data-category-filter]').forEach(button=>button.addEventListener('click',()=>{
+ const target=$('#active-category');if(target)target.value=button.dataset.categoryFilter;
+ filterListings();
+}));
+$('#auth-login-tab')?.addEventListener('click',()=>switchAccountTab('login'));
+$('#auth-register-tab')?.addEventListener('click',()=>switchAccountTab('register'));
+$('#login-form')?.addEventListener('submit',event=>submitAccount(event,'login'));
+$('#register-form')?.addEventListener('submit',event=>submitAccount(event,'register'));
+$('#reset-password')?.addEventListener('click',async()=>{
+ try{
+  const email=$('#login-email').value.trim();if(!email)throw new Error('اكتب البريد الإلكتروني أولًا.');
+  const api=await authApi();await api.resetPassword(email);
+  showAuthMessage(lang==='en'?'Password reset email sent.':'تم إرسال رابط استعادة كلمة المرور.','success');
+ }catch(error){showAuthMessage(error.message&&error.code==null?error.message:authError(error),'error');}
+});
+if(window.MENZELY_FIREBASE_READY){
+ window.MENZELY_FIREBASE_READY.then(api=>api.onAuthStateChanged(user=>{
+  const welcome=$('#account-welcome');
+  if(user&&welcome){welcome.hidden=false;welcome.textContent=(lang==='en'?'Signed in as ':'تم تسجيل الدخول باسم ')+(user.displayName||user.email||'');}
+ })).catch(()=>{});
+}
+applyLang(lang);filterListings();
+})();
+"""
+
+def _page_app_shell(title,description,path,body,jsonld=None,robots="index,follow"):
+    canonical=BASE+("/"+path if path else "/")
+    schema='<script type="application/ld+json">'+json.dumps(jsonld,ensure_ascii=False).replace("</","<\\/")+'</script>' if jsonld else ""
+    return f"""<!doctype html><html lang="ar-EG" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{esc(title)}</title><meta name="description" content="{esc(description)}"><meta name="robots" content="{robots}">
+<link rel="canonical" href="{esc(canonical)}"><meta name="theme-color" content="{NAVY}"><link rel="icon" href="{BASE}/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>{CSS}{APP_CSS}</style>{schema}</head><body><div class="app-shell">
+<header class="app-header"><div class="app-header-row">
+<a class="app-brand" href="{BASE}/"><svg viewBox="0 0 100 36" fill="none" aria-hidden="true"><path d="M12 30 50 6 88 30" stroke="#E5B44B" stroke-width="4.5" stroke-linecap="round"/><path d="M26 27 50 12 74 27" stroke="#fff" stroke-width="2.5"/><rect x="65" y="9" width="5" height="9" rx="1" fill="#E5B44B"/></svg><span>منزلي</span></a>
+<div class="header-tools"><button id="language-toggle" class="lang-toggle" type="button" aria-label="Change language">EN</button><a class="account-icon" href="{BASE}/account.html" aria-label="حسابي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></a></div>
+</div></header>
+<nav class="top-category-nav"><a href="{BASE}/" data-ar="الرئيسية" data-en="Home">الرئيسية</a><a href="{BASE}/properties.html" data-ar="العقارات" data-en="Properties">العقارات</a><a href="{BASE}/add-property.html" data-ar="اعرض عقارك" data-en="List property">اعرض عقارك</a></nav>
+{body}
+<div class="app-footer">© {datetime.now().year} منزلي · <a href="{BASE}/privacy.html" data-ar="الخصوصية" data-en="Privacy">الخصوصية</a> · <a href="{BASE}/contact.html" data-ar="تواصل معنا" data-en="Contact">تواصل معنا</a></div>
+<nav class="app-bottom-nav"><a class="current" href="{BASE}/"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 10.8 12 3l9 7.8V21h-6v-6H9v6H3z"/></svg><span data-ar="الرئيسية" data-en="Home">الرئيسية</span></a>
+<a href="{BASE}/properties.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg><span data-ar="العقارات" data-en="Properties">العقارات</span></a>
+<a class="plus-link" href="{BASE}/add-property.html"><i>＋</i><span data-ar="اعرض عقارك" data-en="List property">اعرض عقارك</span></a>
+<a href="{BASE}/account.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span data-ar="حسابي" data-en="Account">حسابي</span></a></nav>
+</div>
+<script type="module" src="{BASE}/firebase-client.js"></script><script>{APP_JS}</script></body></html>"""
+
+def page(title,description,path,body,jsonld=None,robots="index,follow"):
+    return _page_app_shell(title,description,path,body,jsonld,robots)
+
+def property_card(post):
+    href=BASE+"/properties/"+urllib.parse.quote(post["slug"])+".html"
+    image=f'<img loading="lazy" decoding="async" src="{esc(post["images"][0])}" alt="{esc(post["title"])}">' if post.get("images") else '<div class="property-placeholder">صورة العقار غير متاحة</div>'
+    category_en={"فلل":"Villas","أراضي":"Land","شقق":"Apartments","محلات":"Shops"}.get(post.get("category",""),"Property")
+    contact=post.get("contact","")
+    phone=re.sub(r"\D","",contact)
+    if phone.startswith("0"):phone="20"+phone[1:]
+    contact_url="https://wa.me/"+phone if phone else WHATSAPP+"?text="+urllib.parse.quote("أرغب في الاستفسار عن: "+post["title"])
+    price=post.get("price") or "السعر عند التواصل"
+    return f"""<article class="property-card" data-country="{esc(post.get('country_code','EG'))}" data-category="{esc(post.get('category',''))}" data-search="{esc(' '.join([post.get('title',''),post.get('location',''),post.get('country','مصر'),post.get('category','')]))}">
+<div class="property-image">{image}<span class="property-status" data-ar="إعلان عقاري" data-en="Property listing">إعلان عقاري</span><span class="property-price-overlay">{esc(price)}</span></div>
+<div class="property-body"><h3><a href="{href}">{esc(post["title"])}</a></h3><div class="property-place">{esc(post.get("location",""))}</div>
+<div class="property-meta"><span>{esc(post.get("area",""))}</span>{('<span>'+esc(post.get('rooms',''))+' غرف</span>') if post.get('rooms') else ''}{('<span>'+esc(post.get('baths',''))+' حمامات</span>') if post.get('baths') else ''}<span data-ar="{esc(post.get('category',''))}" data-en="{esc(category_en)}">{esc(post.get('category',''))}</span></div>
+<div class="property-actions"><a class="property-open" href="{href}" data-ar="التفاصيل" data-en="Details">التفاصيل</a><a class="property-contact" href="{contact_url}" target="_blank" rel="noopener" data-ar="تواصل" data-en="Contact">تواصل</a></div></div></article>"""
+
+def listing_page(posts):
+    country_options='<option value="all" data-ar="كل الدول" data-en="All countries">كل الدول</option><option value="EG" data-ar="مصر" data-en="Egypt">مصر</option><option value="AE" data-ar="الإمارات" data-en="UAE">الإمارات</option><option value="SA" data-ar="السعودية" data-en="Saudi Arabia">السعودية</option><option value="QA" data-ar="قطر" data-en="Qatar">قطر</option>'
+    body=f"""<section class="page-hero"><h1 data-ar="العقارات" data-en="Properties">العقارات</h1><p data-ar="اعثر على العقار المناسب حسب الموقع والنوع." data-en="Find a property by location and type.">اعثر على العقار المناسب حسب الموقع والنوع.</p></section>
+<section class="section"><div class="search" style="margin-bottom:15px"><input id="listing-search" type="search" placeholder="ابحث بالمنطقة أو نوع العقار" data-ar-placeholder="ابحث بالمنطقة أو نوع العقار" data-en-placeholder="Search location or property type"><select class="country-filter" aria-label="Choose country">{country_options}</select><button type="button" onclick="filterListings()">⌕</button></div>
+<p id="listing-count" class="property-place">{len(posts)} عقارات</p><div class="listings" id="listing-grid">{''.join(property_card(p) for p in posts) if posts else '<div class="site-empty">لا توجد إعلانات منشورة حاليًا.</div>'}</div></section>"""
+    return page("العقارات | منزلي","تصفح إعلانات العقارات المنشورة على منزلي.","properties.html",body,{"@context":"https://schema.org","@type":"CollectionPage","name":"العقارات على منزلي","url":BASE+"/properties.html"})
+
+def property_page(post):
+    path="properties/"+post["slug"]+".html"
+    description=" ".join(x for x in [post.get("title",""),post.get("category",""),post.get("location",""),post.get("price",""),post.get("area","")] if x)[:155]
+    images="".join(f'<img loading="lazy" src="{esc(u)}" alt="{esc(post["title"])}">' for u in post.get("images",[])[:6])
+    fields=[("نوع العقار",post.get("type","")),("الموقع",post.get("location","")),("السعر",post.get("price","")),("المساحة",post.get("area","")),("الغرف",post.get("rooms","")),("الحمامات",post.get("baths",""))]
+    field_html="".join(f'<div class="field"><b>{esc(k)}</b>{esc(v)}</div>' for k,v in fields if v)
+    phone=re.sub(r"\D","",post.get("contact",""))
+    if phone.startswith("0"):phone="20"+phone[1:]
+    contact_url="https://wa.me/"+phone if phone else WHATSAPP+"?text="+urllib.parse.quote("أرغب في الاستفسار عن: "+post["title"])
+    map_html=f'<p><a class="btn-outline" href="{esc(post["maps"])}" target="_blank" rel="noopener">عرض الموقع على الخريطة</a></p>' if post.get("maps","").startswith("https://") else ""
+    body=f"""<section class="page-hero"><h1>{esc(post["title"])}</h1><p>{esc(post.get("category",""))} · {esc(post.get("location",""))}</p></section>
+<section class="detail-layout"><article class="detail-main"><div class="detail-gallery">{images}</div><div class="field-grid">{field_html}</div><h2>تفاصيل العقار</h2><p>{esc(post.get("description",""))}</p>{map_html}</article>
+<aside class="detail-side"><h2>{esc(post["title"])}</h2><p class="property-price">{esc(post.get("price","السعر عند التواصل"))}</p><a class="btn" href="{contact_url}" target="_blank" rel="noopener">تواصل للاستفسار عن العقار</a></aside></section>"""
+    return page(post["title"]+" | منزلي",description,path,body,{"@context":"https://schema.org","@type":"WebPage","name":post["title"]})
+
+def build():
+    result=_original_build()
+    posts=load_posts()
+    country_options='<option value="all" data-ar="كل الدول" data-en="All countries">كل الدول</option><option value="EG" data-ar="مصر" data-en="Egypt">مصر</option><option value="AE" data-ar="الإمارات" data-en="UAE">الإمارات</option><option value="SA" data-ar="السعودية" data-en="Saudi Arabia">السعودية</option><option value="QA" data-ar="قطر" data-en="Qatar">قطر</option>'
+    icons=['<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 12h3v9h6v-6h2v6h6v-9z"/></svg>','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-6 9 6v12H3zM8 21v-8h8v8"/></svg>','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h3M8 11h3M8 15h3"/></svg>','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9 5 4h14l2 5M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M5 12v8h14v-8"/></svg>']
+    cats=[("فلل","Villas"),("أراضي","Land"),("شقق","Apartments"),("محلات","Shops")]
+    tiles="".join(f'<button class="category-tile" type="button" data-category-filter="{c}"><span class="category-circle">{icons[i]}</span><span data-ar="{c}" data-en="{e}">{c}</span></button>' for i,(c,e) in enumerate(cats))
+    cards="".join(property_card(p) for p in posts)
+    hero="https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1200&q=88"
+    request_url=WHATSAPP+"?text="+urllib.parse.quote("السلام عليكم، أبحث عن عقار. النوع:\\nالدولة:\\nالمنطقة:\\nالميزانية:\\nشراء أم إيجار؟")
+    body=f"""<main class="home-main">
+<section class="app-hero"><img src="{hero}" alt="عقار سكني" onerror="this.style.display='none'"><div class="app-hero-shade"></div>
+<div class="hero-glass"><strong data-ar="منزلي" data-en="Menzely">منزلي</strong><span data-ar="بيتك القادم يبدأ من هنا" data-en="Your next home starts here">بيتك القادم يبدأ من هنا</span></div>
+<div class="hero-search-wrap"><div class="hero-search"><input id="property-search" type="search" placeholder="ابحث عن منطقة أو نوع عقار" data-ar-placeholder="ابحث عن منطقة أو نوع عقار" data-en-placeholder="Search area or property type"><select class="country-filter" aria-label="اختر الدولة">{country_options}</select><button type="button" onclick="filterListings()" aria-label="بحث">⌕</button></div></div></section>
+<section class="app-section"><div class="app-section-head"><div><h2 data-ar="تصفح الأقسام" data-en="Browse categories">تصفح الأقسام</h2><p data-ar="اختر نوع العقار الذي تبحث عنه" data-en="Choose the property type you need">اختر نوع العقار الذي تبحث عنه</p></div></div><div class="category-row">{tiles}</div><input id="active-category" type="hidden" value="all"></section>
+<section class="app-section compact"><div class="app-section-head"><div><h2 data-ar="أحدث العقارات" data-en="Latest properties">أحدث العقارات</h2><p data-ar="الإعلانات المنشورة على منزلي" data-en="Listings published on Menzely">الإعلانات المنشورة على منزلي</p></div><a class="app-text-link" href="{BASE}/properties.html" data-ar="عرض الكل ←" data-en="View all →">عرض الكل ←</a></div>
+<p id="listing-count" class="property-place">{len(posts)} عقارات</p><div class="property-list">{cards if cards else '<div class="site-empty">لا توجد إعلانات منشورة حاليًا. يمكنك إضافة عقارك ليظهر هنا.</div>'}</div></section>
+<section class="request-banner"><h2 data-ar="تبحث عن عقار بمواصفات معينة؟" data-en="Looking for a specific property?">تبحث عن عقار بمواصفات معينة؟</h2><p data-ar="أرسل طلبك وسنساعدك في البحث عن العقار المناسب." data-en="Send your request and we will help you look for a suitable property.">أرسل طلبك وسنساعدك في البحث عن العقار المناسب.</p><a href="{request_url}" target="_blank" rel="noopener" data-ar="أرسل طلبك عبر واتساب" data-en="Send request on WhatsApp">أرسل طلبك عبر واتساب</a></section></main>"""
+    home=page("منزلي | عقارات للبيع والإيجار","تصفح إعلانات العقارات المنشورة على منزلي وابحث حسب الموقع والنوع.","",body,{"@context":"https://schema.org","@type":"WebSite","name":"منزلي","url":BASE+"/","inLanguage":"ar-EG"})
+    (OUT/"index.html").write_text(home,encoding="utf-8")
+    (OUT/"properties.html").write_text(listing_page(posts),encoding="utf-8")
+    account_body=f"""<main class="account-page"><section class="account-card"><h1 data-ar="حسابك في منزلي" data-en="Your Menzely account">حسابك في منزلي</h1><p data-ar="سجّل الدخول أو أنشئ حسابًا جديدًا للمتابعة." data-en="Log in or create an account to continue.">سجّل الدخول أو أنشئ حسابًا جديدًا للمتابعة.</p>
+<div id="account-welcome" class="auth-message success" hidden></div>
+<div class="auth-tabs"><button id="auth-login-tab" class="active-login" type="button" data-ar="تسجيل الدخول" data-en="Log in">تسجيل الدخول</button><button id="auth-register-tab" type="button" data-ar="إنشاء حساب" data-en="Create account">إنشاء حساب</button></div>
+<form id="login-form" class="auth-form"><div><label for="login-email" data-ar="البريد الإلكتروني" data-en="Email">البريد الإلكتروني</label><input id="login-email" type="email" required autocomplete="email"></div><div><label for="login-password" data-ar="كلمة المرور" data-en="Password">كلمة المرور</label><input id="login-password" type="password" required minlength="6" autocomplete="current-password"></div><button class="auth-submit login" type="submit" data-ar="تسجيل الدخول" data-en="Log in">تسجيل الدخول</button><button id="reset-password" type="button" style="border:0;background:transparent;color:#2563eb;font-size:10px;font-weight:800" data-ar="نسيت كلمة المرور؟" data-en="Forgot password?">نسيت كلمة المرور؟</button></form>
+<form id="register-form" class="auth-form" hidden><div><label for="register-name" data-ar="الاسم بالكامل" data-en="Full name">الاسم بالكامل</label><input id="register-name" required autocomplete="name"></div><div><label for="register-phone" data-ar="رقم الهاتف" data-en="Phone number">رقم الهاتف</label><input id="register-phone" required autocomplete="tel" inputmode="tel"></div><div><label for="register-email" data-ar="البريد الإلكتروني" data-en="Email">البريد الإلكتروني</label><input id="register-email" type="email" required autocomplete="email"></div><div><label for="register-type" data-ar="نوع الحساب" data-en="Account type">نوع الحساب</label><select id="register-type"><option value="buyer" data-ar="باحث عن عقار" data-en="Property seeker">باحث عن عقار</option><option value="owner" data-ar="مالك عقار" data-en="Property owner">مالك عقار</option><option value="broker" data-ar="وسيط عقاري" data-en="Real estate broker">وسيط عقاري</option></select></div><div><label for="register-password" data-ar="كلمة المرور (6 أحرف على الأقل)" data-en="Password (6+ characters)">كلمة المرور (6 أحرف على الأقل)</label><input id="register-password" type="password" required minlength="6" autocomplete="new-password"></div><button class="auth-submit register" type="submit" data-ar="إنشاء حساب جديد" data-en="Create account">إنشاء حساب جديد</button></form><div id="auth-message" class="auth-message" role="status" aria-live="polite"></div></section></main>"""
+    account_page=page("حسابي | تسجيل الدخول وإنشاء حساب - منزلي","سجّل الدخول أو أنشئ حسابًا على منصة منزلي العقارية.","account.html",account_body,{"@context":"https://schema.org","@type":"WebPage","name":"حسابي في منزلي"},"noindex,follow")
+    (OUT/"account.html").write_text(account_page,encoding="utf-8")
+    urls=[BASE+"/"]+[BASE+"/"+p for p in STATIC_PAGES]+[BASE+"/account.html"]+[BASE+"/properties/"+p["slug"]+".html" for p in posts]
+    sitemap='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+"".join(f"<url><loc>{html.escape(u)}</loc></url>\n" for u in urls)+"</urlset>\n"
+    (OUT/"sitemap.xml").write_text(sitemap,encoding="utf-8")
+    (OUT/"sitemap.txt").write_text("\n".join(urls)+"\n",encoding="utf-8")
+    (OUT/"robots.txt").write_text("User-agent: *\nAllow: /\nSitemap: "+BASE+"/sitemap.xml\n",encoding="utf-8")
+    print("Built simplified Menzely site with live Blogger listings only:",len(posts))
+    return result
+
 if __name__ == "__main__":
     raise SystemExit(build())
