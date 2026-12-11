@@ -425,9 +425,11 @@
 
     if (button) {
       button.disabled = true;
-      button.textContent = "جارٍ تسجيل الطلب…";
+      button.textContent = "جارٍ تجهيز الاستفسار…";
     }
 
+    let leadCode = "";
+    let saveError = "";
     try {
       const api = await waitForFirebase();
       const lead = await api.createPropertyLead({
@@ -438,28 +440,36 @@
         buyerPhone,
         buyerEmail: ""
       });
-
-      const message = [
-        "مرحبًا، أنا عميل من موقع منزلي.",
-        "أرغب في التواصل بشأن العقار رقم: " + propertyCode,
-        "عنوان العقار: " + propertyTitle,
-        "رقم متابعة الطلب: " + lead.leadCode,
-        "اسم العميل: " + buyerName,
-        "هاتف العميل: " + buyerPhone,
-        sourceName ? "المصدر الأصلي: " + sourceName : "",
-        sourceRef ? "مرجع الإعلان الأصلي: " + sourceRef : ""
-      ].filter(Boolean).join("\n");
-      const destination = sellerPhone || fallbackPhone;
-      if (!destination) throw new Error("رقم واتساب التواصل غير مضبوط.");
-      showMessage(feedback, "تم تسجيل طلبك برقم " + lead.leadCode + "، جارٍ فتح واتساب.", "success");
-      window.location.href = "https://wa.me/" + destination + "?text=" + encodeURIComponent(message);
+      leadCode = lead?.leadCode || "";
     } catch (error) {
-      showMessage(feedback, firebaseErrorText(error), "error");
-      if (button) {
-        button.disabled = false;
-        button.textContent = originalText;
-      }
+      saveError = firebaseErrorText(error);
+      console.warn("Menzely: WhatsApp inquiry will continue without a stored lead record.", error);
     }
+
+    const message = [
+      "مرحبًا، أنا عميل من موقع منزلي.",
+      "أرغب في التواصل بشأن العقار رقم: " + propertyCode,
+      "عنوان العقار: " + propertyTitle,
+      leadCode ? "رقم متابعة الطلب: " + leadCode : "تعذر إنشاء رقم متابعة آلي لهذا الطلب.",
+      "اسم العميل: " + buyerName,
+      "هاتف العميل: " + buyerPhone,
+      sourceName ? "المصدر الأصلي: " + sourceName : "",
+      sourceRef ? "مرجع الإعلان الأصلي: " + sourceRef : ""
+    ].filter(Boolean).join("\n");
+    const destination = sellerPhone || fallbackPhone;
+
+    if (!destination) {
+      showMessage(feedback, "رقم واتساب منزلي غير مضبوط.", "error");
+      if (button) { button.disabled = false; button.textContent = originalText; }
+      return;
+    }
+
+    if (saveError) {
+      showMessage(feedback, "سيتم فتح واتساب لإرسال استفسارك. تنبيه: لم يتم حفظ رقم متابعة تلقائيًا بسبب: " + saveError, "error");
+    } else {
+      showMessage(feedback, "تم تسجيل طلبك" + (leadCode ? " برقم " + leadCode : "") + "، جارٍ فتح واتساب منزلي.", "success");
+    }
+    window.location.href = "https://wa.me/" + destination + "?text=" + encodeURIComponent(message);
   }
 
   function submitOwnerListing(event) {
