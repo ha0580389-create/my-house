@@ -96,14 +96,14 @@ def page(title: str, description: str, path: str, body: str, page_id: str = "", 
 <link rel="icon" href="{BASE}/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{BASE}/assets/css/site.css?v=20261211.6">
+<link rel="stylesheet" href="{BASE}/assets/css/site.css?v=20261211.7">
 {schema}</head><body data-page="{esc(page_id)}"><div class="site-shell">
 {header()}{body}
 <footer class="site-footer">© {datetime.now().year} منزلي · <a href="{BASE}/privacy.html" data-ar="الخصوصية" data-en="Privacy">الخصوصية</a> · <a href="{BASE}/contact.html" data-ar="تواصل معنا" data-en="Contact">تواصل معنا</a></footer>
 {bottom_nav(active)}
 </div>
-{"<script type='module' src='"+BASE+"/firebase-client.js?v=20261211.6'></script>" if include_firebase else ""}
-<script defer src="{BASE}/assets/js/site.js?v=20261211.6"></script>
+{"<script type='module' src='"+BASE+"/firebase-client.js?v=20261211.7'></script>" if include_firebase else ""}
+<script defer src="{BASE}/assets/js/site.js?v=20261211.7"></script>
 </body></html>"""
 
 
@@ -141,9 +141,12 @@ def property_card(post: dict) -> str:
     meta_html = "".join(f"<span>{esc(item)}</span>" for item in meta if item)
     country_en = {"مصر": "Egypt", "الإمارات": "UAE", "السعودية": "Saudi Arabia", "قطر": "Qatar"}.get(country, country)
     source_name = post.get("source_name") or ""
+    source_url = post.get("source_url") or ""
     source_line = (
-        f'<div class="property-source">المصدر: {esc(source_name)} · رُصد {esc(post.get("source_checked") or "حديثًا")}</div>'
-        if source_name else ""
+        f'<a class="property-source" href="{esc(source_url)}" target="_blank" rel="noopener noreferrer">المصدر: {esc(source_name)} · الإعلان الأصلي ↗</a>'
+        if source_name and source_url else (
+            f'<div class="property-source">المصدر: {esc(source_name)}</div>' if source_name else ""
+        )
     )
     return f"""<article class="property-card" data-property-card data-property-id="{esc(ident)}" data-property-code="{esc(code)}" data-country="{esc(country_code)}" data-category="{esc(category)}" data-search="{esc(' '.join([title,title_en,location,country,category,code,source_name]))}">
 <div class="property-image">{image}{image_note}<span class="property-status">{esc(status)}</span>
