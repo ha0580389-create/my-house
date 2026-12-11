@@ -705,7 +705,7 @@ a{color:inherit;text-decoration:none}button,input,select{font:inherit}img{max-wi
 APP_JS = r"""
 (function(){
 'use strict';
-const $=(s,r=document)=>r.querySelector(s), $=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 let lang='ar';try{lang=localStorage.getItem('menzely_lang')||'ar';}catch(_){}
 function applyLang(next){
  lang=next==='en'?'en':'ar';
@@ -1061,7 +1061,7 @@ a{color:inherit;text-decoration:none}button,input,select{font:inherit}img{max-wi
 APP_JS = r"""
 (function(){
 'use strict';
-const $=(s,r=document)=>r.querySelector(s), $=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const FAV_KEY='menzely_web_favorites_v1';
 let lang='ar';try{lang=localStorage.getItem('menzely_lang')||'ar';}catch(_){}
 function readFavorites(){try{const data=JSON.parse(localStorage.getItem(FAV_KEY)||'[]');return Array.isArray(data)?data.map(String):[];}catch(_){return[];}}
