@@ -26,6 +26,16 @@ def wa_link(message: str) -> str:
     return WHATSAPP + "?text=" + urllib.parse.quote(message)
 
 
+def normalize_phone(value: str) -> str:
+    digits = str(value or "").translate(str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789"))
+    digits = re.sub(r"[^0-9]", "", digits)
+    if digits.startswith("00"):
+        digits = digits[2:]
+    if digits.startswith("0"):
+        digits = "20" + digits[1:]
+    return digits
+
+
 def icon(name: str) -> str:
     icons = {
         "home": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 10 9-7 9 7v11h-6v-7H9v7H3z"/></svg>',
@@ -163,9 +173,7 @@ def property_page(post: dict) -> str:
     ]
     fields_html = "".join(f'<div class="detail-field"><b>{esc(label)}</b>{esc(value)}</div>' for label, value in fields if value)
     description = post.get("description") or "لا يوجد وصف إضافي منشور لهذا العقار."
-    seller_phone = re.sub(r"\D", "", post.get("contact") or "")
-    if seller_phone.startswith("0"):
-        seller_phone = "20" + seller_phone[1:]
+    seller_phone = normalize_phone(post.get("contact") or "")
     map_url = post.get("maps") or ""
     map_link = f'<a class="button-dark" href="{esc(map_url)}" target="_blank" rel="noopener">عرض الموقع على الخريطة</a>' if map_url.startswith("https://") else ""
     back = f'<a class="page-back" href="{BASE}/properties.html" data-ar="← العودة إلى العقارات" data-en="← Back to properties">← العودة إلى العقارات</a>'
