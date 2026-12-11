@@ -48,6 +48,18 @@ CSS = r"""
 .page-hero{background:linear-gradient(120deg,#071d3b,#123e68);color:white;padding:38px 0}.page-hero h1{font-size:32px;margin:0 0 8px}.page-hero p{margin:0;color:#dce6f1;max-width:800px}.breadcrumbs{font-size:12px;color:#79889a;margin:18px 0}.breadcrumbs a{color:#92691f}
 .content{background:#fff;border:1px solid var(--line);border-radius:18px;padding:25px;margin:22px 0}.content h2,.content h3{color:var(--navy)}.content p,.content li{color:#4f5d70;font-size:14px;line-height:2}.content ul{padding-right:22px}
 .detail-layout{display:grid;grid-template-columns:1.4fr .6fr;gap:22px}.detail-main,.detail-side{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px}.detail-gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.detail-gallery img{height:245px;width:100%;object-fit:cover;border-radius:13px;background:#e9eef4}.field-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:18px 0}.field{background:#f5f7fa;padding:12px;border-radius:12px;font-size:12px;color:var(--muted)}.field b{display:block;color:var(--navy);font-size:14px}.footer{background:#06172c;color:#dce6f1;margin-top:30px;padding:34px 0 20px}.footer-grid{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:25px}.footer h3{color:var(--gold);margin:0 0 10px}.footer a{display:block;color:#dce6f1;font-size:13px;margin:6px 0}.footer p{font-size:12px;color:#b9c6d5}.copyright{border-top:1px solid #ffffff20;margin-top:25px;padding-top:15px;font-size:11px;color:#aebdcc}
+.market-discovery{background:#fff}
+.market-source-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.market-source-card{display:flex;flex-direction:column;gap:9px;padding:21px;background:#fff;border:1px solid var(--line);border-radius:17px;box-shadow:0 6px 22px #0b23400a;transition:transform .2s,border-color .2s}
+.market-source-card:hover{transform:translateY(-3px);border-color:var(--gold)}
+.market-source-brand{font-size:12px;color:#956818;font-weight:900}
+.market-source-card h3{margin:0;color:var(--navy);font-size:18px}
+.market-source-card p{margin:0;color:var(--muted);font-size:13px;line-height:1.9}
+.market-source-card strong{margin-top:auto;color:var(--navy);font-size:13px}
+.market-request{margin-top:19px;padding:22px;background:linear-gradient(120deg,#071d3b,#123e68);border-radius:18px;color:#fff}
+.market-request h3{margin:0 0 5px;color:#fff}.market-request p{margin:0 0 13px;color:#dce6f1;font-size:13px}
+@media(max-width:850px){.market-source-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.market-source-grid{grid-template-columns:1fr}}
 @media(max-width:850px){.nav{gap:12px}.categories{grid-template-columns:repeat(2,1fr)}.listings{grid-template-columns:repeat(2,1fr)}.intro-grid,.detail-layout{grid-template-columns:1fr}.footer-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.wrap{width:min(100% - 26px,1160px)}.topbar-inner{padding:12px 0;align-items:flex-start;flex-direction:column;gap:10px}.nav{width:100%;gap:9px 16px;font-size:12px}.nav .nav-cta{margin-right:auto;padding:7px 11px}.hero{padding:43px 0}.hero p{font-size:14px}.search{flex-direction:column}.search button{width:100%}.section{padding:34px 0}.section-head h2{font-size:22px}.categories{gap:10px}.category-card{padding:17px 9px}.category-card h3{font-size:16px}.category-card p{font-size:11px}.listings{grid-template-columns:1fr}.property-card img,.property-placeholder{height:225px}.page-hero h1{font-size:26px}.content,.detail-main,.detail-side{padding:16px}.footer-grid{grid-template-columns:1fr}.detail-gallery{grid-template-columns:1fr 1fr}.detail-gallery img{height:160px}.field-grid{grid-template-columns:1fr 1fr}}
 """
@@ -291,6 +303,18 @@ def build():
     ]}
     recent=sorted(posts,key=lambda p:p["published"],reverse=True)[:6]
     recent_html="".join(property_card(p) for p in recent) if recent else empty_state()
+    request_text="السلام عليكم، أبحث عن عقار عبر منزلي. النوع: \\nالمنطقة: \\nالميزانية: \\nالغرض (شراء/إيجار):"
+    request_link=WHATSAPP+"?text="+urllib.parse.quote(request_text)
+    market_section=f"""<section class="section market-discovery"><div class="wrap">
+<div class="section-head"><div><h2>استكشف العروض العقارية في السوق</h2><p>روابط مباشرة إلى نتائج بحث حية في منصات عقارية معروفة، حتى تصل إلى العروض المتاحة الآن.</p></div><span class="text-link">مصادر خارجية</span></div>
+<div class="market-source-grid">
+<a class="market-source-card" href="https://www.dubizzle.com.eg/properties/" target="_blank" rel="noopener noreferrer"><span class="market-source-brand">دوبيزل مصر · OLX</span><h3>عقارات للبيع والإيجار</h3><p>استكشف الشقق والفلل والأراضي والعقارات التجارية، واستخدم فلاتر المنطقة والسعر والمساحة داخل المصدر الأصلي.</p><strong>افتح إعلانات دوبيزل ←</strong></a>
+<a class="market-source-card" href="https://www.propertyfinder.eg/en/buy/apartments-for-sale.html" target="_blank" rel="noopener noreferrer"><span class="market-source-brand">Property Finder Egypt</span><h3>شقق للبيع</h3><p>تصفح إعلانات الشقق المتاحة في المحافظات والمناطق المختلفة، مع تفاصيل كل إعلان لدى ناشره.</p><strong>افتح إعلانات الشقق ←</strong></a>
+<a class="market-source-card" href="https://www.propertyfinder.eg/en/buy/villas-for-sale.html" target="_blank" rel="noopener noreferrer"><span class="market-source-brand">Property Finder Egypt</span><h3>فلل للبيع</h3><p>اكتشف الفلل والوحدات المستقلة والتفاصيل والصور وطرق التواصل على الموقع الأصلي.</p><strong>افتح إعلانات الفلل ←</strong></a>
+</div>
+<p class="note" style="margin-top:16px">ملاحظة مهمة: هذه روابط بحث خارجية وليست إعلانات منشورة على منزلي. بيانات العقارات وأرقام أصحابها تظل على المنصات الأصلية، ولا ننسبها إلى منزلي دون إذن أصحابها.</p>
+<div class="market-request"><h3>تبحث عن عقار بمواصفات معينة؟</h3><p>أرسل نوع العقار والمنطقة والميزانية، وسجّل طلبك لدى منزلي لنتابع معك عندما تتوفر عروض مناسبة من معلنين متعاونين.</p><a class="btn" href="{request_link}" target="_blank" rel="noopener noreferrer">أرسل طلبك العقاري عبر واتساب</a></div>
+</div></section>"""
     category_cards=[]
     svg_icons=[
       '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M5 22 24 7l19 15M10 20v21h28V20M19 41V27h10v14"/><path d="M15 24h18"/></svg>',
@@ -308,6 +332,7 @@ def build():
 <form class="search" action="{BASE}/properties.html" method="get"><input name="q" type="search" placeholder="اكتب المنطقة أو نوع العقار الذي تبحث عنه" aria-label="ابحث عن عقار"><button type="submit">ابحث عن عقار</button></form>
 </div></div></section>
 <section class="section"><div class="wrap"><div class="section-head"><div><h2>تصفح حسب نوع العقار</h2><p>اختر القسم المناسب وابدأ البحث</p></div></div><div class="categories">{''.join(category_cards)}</div></div></section>
+{market_section}
 <section class="section" style="background:#eef2f6"><div class="wrap"><div class="section-head"><div><h2>أحدث العقارات</h2><p>أحدث الإعلانات المنشورة على منزلي</p></div><a class="text-link" href="{BASE}/properties.html">عرض كل العقارات ←</a></div><div class="listings">{recent_html}</div></div></section>
 <section class="section"><div class="wrap intro-grid"><div><span class="eyebrow" style="background:#f5e9ca;color:#74531a;border-color:#ead9ae">لماذا منزلي؟</span><h2 style="color:#071d3b;font-size:29px">تصفح أوضح، وقرار عقاري على معلومات</h2><p style="color:#69778b;line-height:2">نجمع إعلانات العقارات في أقسام واضحة، ونساعدك على الوصول إلى تفاصيل الإعلان ووسيلة التواصل المتاحة. راجع المعلومات وتأكد منها قبل إتمام أي اتفاق.</p><a class="btn-dark" href="{BASE}/properties.html">ابدأ تصفح العقارات</a></div><div class="info-panel"><h2>هل تريد عرض عقارك؟</h2><p>أرسل بيانات العقار وصوره ورابط موقعه من خرائط Google، وسيتم مراجعة البيانات قبل النشر.</p><a class="btn" href="{BASE}/add-property.html">اعرض عقارك على منزلي</a><p class="note" style="margin-top:15px">لا توجد مدفوعات داخل الموقع. توجد ملحوظة اتفاقية بعمولة 10% من قيمة الصفقة عند إتمام بيع ناجح فقط.</p></div></div></section>
 </main>"""
