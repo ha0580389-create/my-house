@@ -1,6 +1,7 @@
 """Shared HTML rendering. Every page uses the same app-like shell and assets."""
 from __future__ import annotations
 
+import hashlib
 import html
 import json
 import re
@@ -101,36 +102,41 @@ def country_options() -> str:
     return "".join(f'<option value="{code}" data-ar="{ar}" data-en="{en}">{ar}</option>' for code, ar, en in values)
 
 
+def property_reference(post: dict) -> str:
+    existing = str(post.get("property_code") or "").strip()
+    if existing:
+        return existing
+    seed = str(post.get("id") or post.get("slug") or post.get("title") or "property").strip()
+    return "MZ-" + hashlib.sha256(seed.encode("utf-8")).hexdigest()[:8].upper()
+
+
 def property_card(post: dict) -> str:
     ident = str(post.get("id") or post.get("slug") or "")
+    code = property_reference(post)
     title = post.get("title") or "عقار"
     title_en = post.get("title_en") or title
     category = post.get("category") or "عقارات"
     category_en = {"فلل": "Villas", "شقق": "Apartments", "أراضي": "Land", "محلات": "Shops"}.get(category, "Property")
     country = post.get("country") or "مصر"
     country_code = post.get("country_code") or "EG"
-    price = post.get("price") or "السعر عند التواصل"
+    price = post.get("price") or "السعر غير مُعلن"
     location = post.get("location") or country
     images = post.get("images") or []
     image = f'<img loading="lazy" decoding="async" src="{esc(images[0])}" alt="{esc(title)}">' if images else '<div class="page-empty">صورة العقار غير متاحة</div>'
     slug = post.get("slug") or ident
     href = BASE + "/properties/" + urllib.parse.quote(slug) + ".html"
-    phone = re.sub(r"\D", "", post.get("contact") or "")
-    if phone.startswith("0"):
-        phone = "20" + phone[1:]
-    message = "أرغب في الاستفسار عن: " + title
-    contact_url = "https://wa.me/" + phone if phone else wa_link(message)
-    status = post.get("status") or "استفسر عن التوفر"
+    status = post.get("status") or "تفاصيل الإعلان"
     meta = [post.get("area", ""), post.get("rooms", ""), post.get("baths", "")]
     meta_html = "".join(f"<span>{esc(item)}</span>" for item in meta if item)
-    return f"""<article class="property-card" data-property-card data-property-id="{esc(ident)}" data-country="{esc(country_code)}" data-category="{esc(category)}" data-search="{esc(' '.join([title,title_en,location,country,category]))}">
+    country_en = {"مصر": "Egypt", "الإمارات": "UAE", "السعودية": "Saudi Arabia", "قطر": "Qatar"}.get(country, country)
+    return f"""<article class="property-card" data-property-card data-property-id="{esc(ident)}" data-property-code="{esc(code)}" data-country="{esc(country_code)}" data-category="{esc(category)}" data-search="{esc(' '.join([title,title_en,location,country,category,code]))}">
 <div class="property-image">{image}<span class="property-status">{esc(status)}</span>
 <button type="button" class="favorite-button" data-favorite aria-label="أضف إلى المفضلة" aria-pressed="false">{icon("heart")}</button></div>
 <div class="property-body"><h3><a href="{href}"><span data-ar="{esc(title)}" data-en="{esc(title_en)}">{esc(title)}</span></a></h3>
-<div class="property-place">{esc(location)} · <span data-ar="{esc(country)}" data-en="{esc({'مصر':'Egypt','الإمارات':'UAE','السعودية':'Saudi Arabia','قطر':'Qatar'}.get(country,country))}">{esc(country)}</span></div>
+<div class="property-place">{esc(location)} · <span data-ar="{esc(country)}" data-en="{esc(country_en)}">{esc(country)}</span></div>
 <div class="property-price"><small data-ar="السعر" data-en="Price">السعر</small> {esc(price)}</div>
-<div class="property-meta">{meta_html}<span data-ar="{esc(category)}" data-en="{esc(category_en)}">{esc(category)}</span></div>
-<div class="property-actions"><a class="action-details" href="{href}" data-ar="التفاصيل" data-en="Details">التفاصيل</a><a class="action-contact" href="{contact_url}" target="_blank" rel="noopener" data-ar="تواصل" data-en="Contact">تواصل</a></div>
+<div class="property-meta"><span class="property-code" data-ar="رقم العقار" data-en="Property ID">{esc(code)}</span>{meta_html}<span data-ar="{esc(category)}" data-en="{esc(category_en)}">{esc(category)}</span></div>
+<div class="property-actions"><a class="action-details" href="{href}" data-ar="التفاصيل" data-en="Details">التفاصيل</a><a class="action-contact" href="{href}#lead-request" data-ar="طلب التواصل" data-en="Request contact">طلب التواصل</a></div>
 </div></article>"""
 
 
@@ -138,12 +144,14 @@ def property_page(post: dict) -> str:
     title = post.get("title") or "تفاصيل العقار"
     title_en = post.get("title_en") or title
     slug = post.get("slug") or post.get("id")
-    price = post.get("price") or "السعر عند التواصل"
+    code = property_reference(post)
+    price = post.get("price") or "السعر غير مُعلن"
     images = post.get("images") or []
     gallery = "".join(f'<img loading="lazy" decoding="async" src="{esc(url)}" alt="{esc(title)}">' for url in images[:8])
     if not gallery:
         gallery = '<div class="page-empty">صور العقار غير متاحة حاليًا.</div>'
     fields = [
+        ("رقم العقار", code),
         ("نوع العقار", post.get("type") or post.get("category", "")),
         ("الدولة", post.get("country") or "مصر"),
         ("الموقع", post.get("location", "")),
@@ -154,22 +162,30 @@ def property_page(post: dict) -> str:
         ("الحالة", post.get("status", "")),
     ]
     fields_html = "".join(f'<div class="detail-field"><b>{esc(label)}</b>{esc(value)}</div>' for label, value in fields if value)
-    description = post.get("description") or "تواصل مع منزلي للحصول على بيانات العقار والتحقق من توفره."
-    phone = re.sub(r"\D", "", post.get("contact") or "")
-    if phone.startswith("0"):
-        phone = "20" + phone[1:]
-    contact_url = "https://wa.me/" + phone if phone else wa_link("أرغب في الاستفسار عن: " + title)
+    description = post.get("description") or "لا يوجد وصف إضافي منشور لهذا العقار."
+    seller_phone = re.sub(r"\D", "", post.get("contact") or "")
+    if seller_phone.startswith("0"):
+        seller_phone = "20" + seller_phone[1:]
     map_url = post.get("maps") or ""
     map_link = f'<a class="button-dark" href="{esc(map_url)}" target="_blank" rel="noopener">عرض الموقع على الخريطة</a>' if map_url.startswith("https://") else ""
     back = f'<a class="page-back" href="{BASE}/properties.html" data-ar="← العودة إلى العقارات" data-en="← Back to properties">← العودة إلى العقارات</a>'
+    lead_form = f"""<section class="lead-panel" id="lead-request">
+<h2 data-ar="طلب التواصل بشأن العقار" data-en="Request contact about this property">طلب التواصل بشأن العقار</h2>
+<p data-ar="اكتب اسمك ورقم هاتفك. سيتم تسجيل طلبك برقم مرجعي قبل فتح واتساب، حتى يمكن متابعة الطلب." data-en="Enter your name and phone. Your request will receive a reference before WhatsApp opens.">اكتب اسمك ورقم هاتفك. سيتم تسجيل طلبك برقم مرجعي قبل فتح واتساب، حتى يمكن متابعة الطلب.</p>
+<form id="property-lead-form" class="lead-form" data-property-id="{esc(post.get('id') or slug)}" data-property-code="{esc(code)}" data-property-title="{esc(title)}" data-seller-phone="{esc(seller_phone)}" data-fallback-phone="201016961083">
+<div class="form-field"><label for="buyer-name" data-ar="اسم العميل" data-en="Your name">اسم العميل</label><input id="buyer-name" name="buyerName" type="text" maxlength="80" required autocomplete="name" placeholder="الاسم بالكامل"></div>
+<div class="form-field"><label for="buyer-phone" data-ar="رقم هاتف العميل" data-en="Your phone number">رقم هاتف العميل</label><input id="buyer-phone" name="buyerPhone" type="tel" inputmode="tel" maxlength="20" required autocomplete="tel" placeholder="01xxxxxxxxx"></div>
+<button class="button-gold lead-submit" type="submit" data-ar="تسجيل الطلب والمتابعة عبر واتساب" data-en="Save request and continue to WhatsApp">تسجيل الطلب والمتابعة عبر واتساب</button>
+<div id="lead-feedback" class="auth-message" role="status" aria-live="polite"></div>
+</form></section>"""
     body = f"""<section class="page-hero"><h1 data-ar="{esc(title)}" data-en="{esc(title_en)}">{esc(title)}</h1><p>{esc(post.get("category","عقارات"))} · {esc(post.get("country","مصر"))} · {esc(post.get("location",""))}</p></section>
-{back}
+<a class="page-back" href="{BASE}/properties.html" data-ar="← العودة إلى العقارات" data-en="← Back to properties">← العودة إلى العقارات</a>
 <section class="detail-layout"><article class="detail-main"><div class="detail-gallery">{gallery}</div><div class="detail-info-grid">{fields_html}</div><h2 data-ar="تفاصيل العقار" data-en="Property details">تفاصيل العقار</h2><p class="detail-description">{esc(description)}</p>{map_link}</article>
-<aside class="detail-side"><h2>{esc(title)}</h2><div class="detail-price">{esc(price)}</div><a class="button-gold" href="{contact_url}" target="_blank" rel="noopener" data-ar="تواصل للاستفسار" data-en="Contact to enquire">تواصل للاستفسار</a><p class="property-place">تأكد من السعر والتوفر والبيانات مع المعلن قبل أي اتفاق.</p></aside></section>"""
+<aside class="detail-side"><h2>{esc(title)}</h2><p class="property-code"><b>رقم العقار:</b> {esc(code)}</p><div class="detail-price">{esc(price)}</div>{lead_form}</aside></section>"""
     robots = "noindex,follow" if post.get("starter_card") else "index,follow"
     canonical = BASE + "/properties/" + urllib.parse.quote(slug) + ".html"
     schema = {"@context": "https://schema.org", "@type": "WebPage", "name": title, "url": canonical}
-    return page(title + " | منزلي", description[:160], "properties/" + slug + ".html", body, robots=robots, active="home", jsonld=schema)
+    return page(title + " | منزلي", description[:160], "properties/" + slug + ".html", body, page_id="property-detail", robots=robots, active="home", jsonld=schema, include_firebase=True)
 
 
 def search_block(input_id: str = "listing-search") -> str:
@@ -242,9 +258,28 @@ def simple_page(title: str, description: str, body: str, path: str) -> str:
 
 
 def add_property_page() -> str:
-    message = "السلام عليكم، أريد عرض عقاري على منزلي. النوع:\nالحالة:\nالدولة:\nالمنطقة:\nالسعر:\nالمساحة:\nرابط Google Maps:"
-    body = f"""<section class="page-hero"><h1 data-ar="اعرض عقارك" data-en="List your property">اعرض عقارك</h1><p data-ar="أرسل بيانات العقار وصوره لمراجعتها ونشرها." data-en="Send the property details and photos for review and publishing.">أرسل بيانات العقار وصوره لمراجعتها ونشرها.</p></section><main class="page-content"><article class="content-card"><p data-ar="جهّز نوع العقار، المنطقة، السعر، المساحة، الصور وبيانات التواصل." data-en="Prepare the type, location, price, area, photos and contact details.">جهّز نوع العقار، المنطقة، السعر، المساحة، الصور وبيانات التواصل.</p><a class="button-gold" href="{wa_link(message)}" target="_blank" rel="noopener" data-ar="إرسال بيانات العقار" data-en="Send property details">إرسال بيانات العقار</a></article></main>"""
-    return page("اعرض عقارك", "أرسل بيانات العقار وصوره إلى منزلي.", "add-property.html", body, active="add")
+    body = f"""<section class="page-hero"><h1 data-ar="اعرض عقارك" data-en="List your property">اعرض عقارك</h1><p data-ar="املأ بيانات العقار الأساسية، ثم أرسلها لنا عبر واتساب مع الصور." data-en="Enter the property details, then send them with photos through WhatsApp.">املأ بيانات العقار الأساسية، ثم أرسلها لنا عبر واتساب مع الصور.</p></section>
+<main class="page-content">
+<section class="content-card owner-form-card">
+<h2 data-ar="بيانات العقار" data-en="Property details">بيانات العقار</h2>
+<form id="add-property-form" class="lead-form">
+<div class="form-grid">
+<div class="form-field"><label for="owner-property-title" data-ar="عنوان العقار" data-en="Property title">عنوان العقار</label><input id="owner-property-title" name="title" required maxlength="100" placeholder="مثال: شقة للبيع في مدينة نصر"></div>
+<div class="form-field"><label for="owner-property-type" data-ar="نوع العقار" data-en="Property type">نوع العقار</label><select id="owner-property-type" name="type" required><option value="">اختر النوع</option><option>شقة</option><option>فيلا</option><option>أرض</option><option>محل تجاري</option><option>مكتب</option><option>شاليه</option><option>عقار آخر</option></select></div>
+<div class="form-field"><label for="owner-property-status" data-ar="الغرض" data-en="Listing type">الغرض</label><select id="owner-property-status" name="status" required><option value="">اختر</option><option>للبيع</option><option>للإيجار</option></select></div>
+<div class="form-field"><label for="owner-property-country" data-ar="الدولة" data-en="Country">الدولة</label><select id="owner-property-country" name="country"><option>مصر</option><option>الإمارات</option><option>السعودية</option><option>قطر</option><option>دولة أخرى</option></select></div>
+<div class="form-field"><label for="owner-property-location" data-ar="المنطقة / المدينة" data-en="Area / city">المنطقة / المدينة</label><input id="owner-property-location" name="location" required maxlength="120"></div>
+<div class="form-field"><label for="owner-property-price" data-ar="السعر المعلن" data-en="Listed price">السعر المعلن</label><input id="owner-property-price" name="price" required maxlength="60" placeholder="اكتب السعر والعملة بوضوح"></div>
+<div class="form-field"><label for="owner-property-area" data-ar="المساحة" data-en="Area">المساحة</label><input id="owner-property-area" name="area" required maxlength="40" placeholder="مثال: 160 متر"></div>
+<div class="form-field"><label for="owner-property-phone" data-ar="رقم هاتف المعلن" data-en="Advertiser phone">رقم هاتف المعلن</label><input id="owner-property-phone" name="phone" type="tel" inputmode="tel" required maxlength="20"></div>
+<div class="form-field form-wide"><label for="owner-property-description" data-ar="وصف مختصر" data-en="Short description">وصف مختصر</label><textarea id="owner-property-description" name="description" rows="4" maxlength="1200"></textarea></div>
+<div class="form-field form-wide"><label for="owner-property-maps" data-ar="رابط الموقع على خرائط Google (اختياري)" data-en="Google Maps link (optional)">رابط الموقع على خرائط Google (اختياري)</label><input id="owner-property-maps" name="maps" type="url" placeholder="https://maps.google.com/..."></div>
+</div>
+<button class="button-gold lead-submit" type="submit" data-ar="إرسال بيانات العقار عبر واتساب" data-en="Send property details on WhatsApp">إرسال بيانات العقار عبر واتساب</button>
+<p class="form-hint" data-ar="بعد فتح واتساب، أرسل صور العقار والمستندات التي تثبت حقك في الإعلان عنه. لا ننشر بيانات غير مكتملة أو غير موثقة." data-en="After WhatsApp opens, send property photos and documents confirming your right to advertise it. Incomplete or unverified details are not published.">بعد فتح واتساب، أرسل صور العقار والمستندات التي تثبت حقك في الإعلان عنه. لا ننشر بيانات غير مكتملة أو غير موثقة.</p>
+</form></section></main>
+<a class="whatsapp-float" href="{WHATSAPP}" target="_blank" rel="noopener" aria-label="واتساب منزلي"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 3C8.83 3 3 8.72 3 15.78c0 2.48.73 4.9 2.1 6.96L3 29l6.49-2.03a13.2 13.2 0 0 0 6.5 1.7h.01C23.17 28.67 29 22.95 29 15.89 29 8.82 23.17 3 16 3zm0 23.4c-2.01 0-3.98-.53-5.7-1.54l-.41-.24-3.86 1.2 1.26-3.73-.27-.42a10.6 10.6 0 0 1-1.7-5.69C5.32 10.1 10.1 5.4 16 5.4s10.68 4.8 10.68 10.49S21.9 26.4 16 26.4zm5.86-7.86c-.32-.16-1.9-.92-2.2-1.02-.3-.11-.52-.16-.74.16-.22.32-.85 1.02-1.04 1.23-.19.21-.38.24-.7.08-.32-.16-1.34-.49-2.55-1.56-.94-.82-1.58-1.82-1.77-2.14-.19-.32-.02-.49.14-.65.14-.14.32-.38.48-.57.16-.19.21-.32.32-.54.1-.22.05-.4-.03-.57-.08-.16-.74-1.74-1.01-2.38-.27-.63-.54-.54-.74-.55l-.63-.01c-.22 0-.57.08-.87.4-.3.32-1.14 1.1-1.14 2.68s1.17 3.1 1.34 3.31c.16.21 2.3 3.47 5.57 4.86.78.33 1.38.53 1.85.68.78.24 1.49.2 2.05.12.63-.09 1.9-.76 2.17-1.5.27-.74.27-1.37.19-1.5-.08-.13-.3-.21-.62-.37z"/></svg><span>واتساب</span></a>"""
+    return page("اعرض عقارك | منزلي", "أرسل بيانات عقارك وصوره إلى فريق منزلي لمراجعتها.", "add-property.html", body, page_id="add-property", active="add")
 
 
 def generate_site(posts: list[dict], output_dir) -> int:
