@@ -86,14 +86,14 @@ def page(title: str, description: str, path: str, body: str, page_id: str = "", 
 <link rel="icon" href="{BASE}/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{BASE}/assets/css/site.css?v=20261211.3">
+<link rel="stylesheet" href="{BASE}/assets/css/site.css?v=20261211.4">
 {schema}</head><body data-page="{esc(page_id)}"><div class="site-shell">
 {header()}{body}
 <footer class="site-footer">© {datetime.now().year} منزلي · <a href="{BASE}/privacy.html" data-ar="الخصوصية" data-en="Privacy">الخصوصية</a> · <a href="{BASE}/contact.html" data-ar="تواصل معنا" data-en="Contact">تواصل معنا</a></footer>
 {bottom_nav(active)}
 </div>
 {"<script type='module' src='"+BASE+"/firebase-client.js'></script>" if include_firebase else ""}
-<script defer src="{BASE}/assets/js/site.js?v=20261211.3"></script>
+<script defer src="{BASE}/assets/js/site.js?v=20261211.4"></script>
 </body></html>"""
 
 
@@ -306,7 +306,7 @@ def generate_site(posts: list[dict], output_dir) -> int:
     content_pages = {
         "about.html": ("عن منزلي", "منصة منزلي العقارية", '<section class="page-hero"><h1>عن منزلي</h1><p>منصة تساعد الباحثين عن العقارات على استكشاف الإعلانات والتواصل بشأنها.</p></section>'),
         "contact.html": ("تواصل معنا", "تواصل مع منصة منزلي", f'<section class="page-hero"><h1>تواصل معنا</h1><p>للاستفسارات حول العقارات أو التعاون، تواصل معنا عبر <a href="{WHATSAPP}">واتساب</a>.</p></section>'),
-        "privacy.html": ("سياسة الخصوصية", "سياسة الخصوصية لمنصة منزلي", '<section class="page-hero"><h1>سياسة الخصوصية</h1><p>تُستخدم بيانات الحساب لتقديم خدمات الدخول وطلبات المعاينة. لا يتضمن الموقع بوابة دفع إلكترونية.</p></section>'),
+        "privacy.html": ("سياسة الخصوصية", "سياسة الخصوصية لمنصة منزلي", '<section class="page-hero"><h1>سياسة الخصوصية</h1><p>قد نجمع الاسم ورقم الهاتف والبريد الإلكتروني وبيانات العقار ورقم الطلب عند التسجيل أو طلب التواصل. تُستخدم هذه المعلومات لإدارة الحساب ومتابعة طلبات العقارات والتواصل مع العميل بشأن العقار المحدد. تُحفظ طلبات التواصل في قاعدة بيانات خاصة ولا تُعرض للعامة. عند متابعة الطلب عبر واتساب، تُرسل الرسالة إلى رقم المعلن أو فريق منزلي بحسب البيانات المتاحة. لا يتضمن الموقع بوابة دفع إلكترونية.</p></section>'),
     }
     for filename, (title, description, body) in content_pages.items():
         (output / filename).write_text(simple_page(title, description, body, filename), encoding="utf-8")
