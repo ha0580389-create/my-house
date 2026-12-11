@@ -2,13 +2,18 @@
 
 Each summary is rewritten from the original listing. Every record keeps its
 source URL and reference. Prices and availability must be reconfirmed with the
-original advertiser. All card artwork is original illustration, not a photo
-of the specific unit.
+original advertiser. Property photos are high-quality stock references, not photos of the specific unit.
 """
 
 BASE = "https://ha0580389-create.github.io/my-house"
 MENZELY_WHATSAPP = "201016961083"
-IMAGE_ROOT = BASE + "/assets/images/market/"
+PHOTO_MAP = {
+    "apartment-modern.svg": "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1100&q=85",
+    "apartment-garden.svg": "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1100&q=85",
+    "capital-apartment.svg": "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1100&q=85",
+    "alexandria-coast.svg": "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1100&q=85",
+    "villa-modern.svg": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1100&q=85",
+}
 
 
 def listing(*, ident, title, title_en, location, price, area, rooms, baths,
@@ -20,7 +25,7 @@ def listing(*, ident, title, title_en, location, price, area, rooms, baths,
         "category": "شقق", "type": type_name, "country": "مصر",
         "country_code": "EG", "location": location, "price": price,
         "area": area, "rooms": rooms, "baths": baths, "status": status,
-        "description": description, "images": [IMAGE_ROOT + image],
+        "description": description, "images": [PHOTO_MAP.get(image, PHOTO_MAP["apartment-modern.svg"])],
         "image_is_illustrative": True, "contact": MENZELY_WHATSAPP, "maps": "",
         "source_name": source_name, "source_url": source_url,
         "source_ref": source_ref, "source_published": source_published,
