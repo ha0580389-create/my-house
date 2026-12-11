@@ -95,7 +95,7 @@ class RenderingTests(unittest.TestCase):
         self.assertIn("data-favorite", card)
 
     def test_unknown_price_is_labelled_without_contact_for_price(self):
-        card = property_card(STARTER_PROPERTIES[0])
+        card = property_card(SAMPLE_PROPERTY)
         self.assertIn("السعر غير مُعلن", card)
         self.assertNotIn("السعر عند التواصل", card)
         self.assertNotIn("تواصل لمعرفة السعر", card)
