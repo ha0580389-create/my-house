@@ -14,6 +14,7 @@ from menzely.render import (
     generate_site,
     property_card,
     property_page,
+    home_page,
 )
 
 
@@ -140,6 +141,20 @@ class RenderingTests(unittest.TestCase):
         self.assertIn('class="whatsapp-float"', page)
         self.assertIn('id="owner-property-price"', page)
         self.assertNotIn("firebase-client.js", page)
+
+    def test_new_home_skin_uses_existing_live_catalogue_and_existing_routes(self):
+        post = dict(SAMPLE_PROPERTY)
+        post["price"] = "12,500,000 جنيه"
+        home = home_page([post])
+        self.assertIn('id="property-search"', home)
+        self.assertIn('class="country-filter"', home)
+        self.assertIn('class="property-grid"', home)
+        self.assertIn("عقار اختبار", home)
+        self.assertIn("12,500,000 جنيه", home)
+        self.assertNotIn("فيلا مميزة في الشيخ زايد", home)
+        self.assertNotIn("شقة فاخرة في مدينة نصر", home)
+        self.assertIn('href="https://ha0580389-create.github.io/my-house/account.html"', home)
+        self.assertIn('href="https://ha0580389-create.github.io/my-house/add-property.html"', home)
 
     def test_generated_detail_page_has_same_site_template(self):
         post = dict(SAMPLE_PROPERTY)
