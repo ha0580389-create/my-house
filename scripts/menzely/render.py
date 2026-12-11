@@ -186,7 +186,7 @@ def property_page(post: dict) -> str:
 
     lead_form = f"""<section class="lead-panel" id="lead-request">
 <h2 data-ar="استفسر عن العقار من منزلي" data-en="Ask Menzely about this property">استفسر عن العقار من منزلي</h2>
-<p data-ar="أرسل اسمك ورقمك إلى فريق منزلي، وسيتواصل معك فريقنا لمساعدتك في معرفة التفاصيل وترتيب التواصل بشأن العقار." data-en="Share your name and phone with Menzely. Our team will help you with the property details and next steps.">أرسل اسمك ورقمك إلى فريق منزلي. نسجل الطلب ثم نفتح واتساب على رقم منزلي لمتابعة طلبك وتوجيهك إلى مصدر الإعلان.</p>
+<p data-ar="أرسل اسمك ورقمك إلى فريق منزلي، وسيتواصل معك فريقنا لمساعدتك في معرفة التفاصيل وترتيب التواصل بشأن العقار." data-en="Share your name and phone with Menzely. Our team will help you with the property details and next steps.">أرسل اسمك ورقمك إلى فريق منزلي، وسيتواصل معك فريقنا لمساعدتك في معرفة التفاصيل وترتيب التواصل بشأن العقار.</p>
 <form id="property-lead-form" class="lead-form" data-property-id="{esc(post.get('id') or slug)}" data-property-code="{esc(code)}" data-property-title="{esc(title)}" data-seller-phone="{esc(seller_phone)}" data-fallback-phone="201016961083">
 <div class="form-field"><label for="buyer-name" data-ar="اسم العميل" data-en="Your name">اسم العميل</label><input id="buyer-name" name="buyerName" type="text" maxlength="80" required autocomplete="name" placeholder="الاسم بالكامل"></div>
 <div class="form-field"><label for="buyer-phone" data-ar="رقم هاتف العميل" data-en="Your phone number">رقم هاتف العميل</label><input id="buyer-phone" name="buyerPhone" type="tel" inputmode="tel" maxlength="20" required autocomplete="tel" placeholder="01xxxxxxxxx"></div>
@@ -249,7 +249,7 @@ def home_page(posts: list[dict]) -> str:
 <button type="button" class="search-button" data-action="filter" aria-label="بحث">{icon("search")}</button>
 </div></div>
 </section>
-<section class="home-trust-strip"><div><strong>{len(posts)}</strong><span data-ar="عقار معروض" data-en="Listed properties">عقار معروض</span></div><div><strong>واتساب</strong><span data-ar="تواصل مباشر" data-en="Direct contact">استقبال الاستفسارات</span></div><div><strong>منزلي</strong><span data-ar="منصة عقارية مستقلة" data-en="Independent property platform">منصة عقارية مستقلة</span></div></section>
+<section class="home-trust-strip"><div><strong>{len(posts)}</strong><span data-ar="عقار معروض" data-en="Listed properties">عقار معروض</span></div><div><strong>واتساب</strong><span data-ar="تواصل مباشر" data-en="Direct contact">تواصل مباشر</span></div><div><strong>منزلي</strong><span data-ar="منصة عقارية مستقلة" data-en="Independent property platform">منصة عقارية مستقلة</span></div></section>
 <section class="category-section"><div class="category-row">{category_html}</div></section>
 <section class="section compact home-listings"><div class="section-heading"><div><h2 data-ar="أحدث العقارات" data-en="Latest properties">أحدث العقارات</h2></div><a class="view-all" href="{BASE}/properties.html" data-ar="عرض الكل ←" data-en="View all →">عرض الكل ←</a></div>
 <p id="listing-count" class="result-count">{len(posts)} عقارات</p><div class="property-grid">{cards}</div></section>
