@@ -136,3 +136,23 @@ img{max-width:100%;display:block}
  .top-nav{gap:12px}
  .property-price{font-size:15px}
 }
+
+/* Property lead requests and owner submission form */
+.property-code{display:inline-block;color:#64748b;font-size:10px;font-weight:800;letter-spacing:.3px}
+.lead-panel{margin-top:18px;padding:15px;border:1px solid var(--line);border-radius:15px;background:#f8fafc}
+.lead-panel h2,.owner-form-card h2{margin:0 0 7px;color:var(--navy);font-size:16px;font-weight:900}
+.lead-panel>p{margin:0 0 12px;color:var(--muted);font-size:10px;line-height:1.9}
+.lead-form{display:grid;gap:11px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.form-field{min-width:0;display:grid;gap:5px}
+.form-field label{font-size:10px;font-weight:900;color:#536176}
+.form-field input,.form-field select,.form-field textarea{width:100%;min-width:0;padding:11px 12px;border:1px solid #dfe6ee;border-radius:10px;background:#fff;color:var(--navy);font:inherit;font-size:11px;outline:none}
+.form-field input:focus,.form-field select:focus,.form-field textarea:focus{border-color:var(--navy);box-shadow:0 0 0 3px #071d3b12}
+.form-wide{grid-column:1/-1}
+.lead-submit{width:100%;min-height:44px;font-size:11px}
+.form-hint{margin:0;color:var(--muted);font-size:10px;line-height:1.9}
+.owner-form-card{padding:17px}
+.owner-form-card h2{margin-bottom:14px}
+.whatsapp-float{position:fixed;right:max(16px,calc((100vw - 560px)/2 + 16px));bottom:92px;z-index:90;display:flex;align-items:center;gap:8px;padding:10px 14px;border:2px solid #fff;border-radius:999px;background:#1fa855;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.2);font-size:11px;font-weight:900}
+.whatsapp-float svg{width:25px;height:25px}
+@media(max-width:390px){.form-grid{grid-template-columns:1fr}.form-wide{grid-column:auto}.whatsapp-float{right:12px;bottom:88px;padding:9px 12px}}
