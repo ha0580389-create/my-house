@@ -141,7 +141,7 @@
 
   function firebaseErrorText(error) {
     const messages = {
-      "auth/operation-not-allowed": "خدمة تسجيل الدخول المطلوبة غير مفعلة في إعدادات Firebase.",
+      "auth/operation-not-allowed": "فعّل Email/Password لتسجيل الحسابات وAnonymous لتسجيل طلبات التواصل في Firebase.",
       "auth/unauthorized-domain": "نطاق الموقع غير مضاف إلى Authorized domains في Firebase Authentication.",
       "auth/network-request-failed": "تعذر الاتصال بخدمة Firebase. تحقق من الإنترنت.",
       "auth/invalid-api-key": "مفتاح Firebase غير صحيح.",
@@ -152,7 +152,10 @@
       "auth/wrong-password": "كلمة المرور غير صحيحة.",
       "auth/invalid-credential": "البريد الإلكتروني أو كلمة المرور غير صحيحين.",
       "auth/too-many-requests": "محاولات كثيرة. حاول مرة أخرى لاحقًا.",
-      "permission-denied": "تم رفض الحفظ من Firestore. راجع قواعد قاعدة البيانات."
+      "permission-denied": "تم رفض الحفظ من Firestore. راجع قواعد قاعدة البيانات.",
+      "failed-precondition": "قاعدة Firestore غير مهيأة. أنشئ قاعدة البيانات ثم انشر ملف firestore.rules.",
+      "not-found": "قاعدة Firestore غير موجودة أو لم يتم إعدادها بعد.",
+      "unavailable": "خدمة Firestore غير متاحة مؤقتًا. حاول مرة أخرى."
     };
     return messages[error?.code] || error?.message || "حدث خطأ غير متوقع. حاول مرة أخرى.";
   }
