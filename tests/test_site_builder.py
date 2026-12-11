@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from menzely.feed import extract_field, infer_category, normalize_price, property_code
-from menzely.catalog import STARTER_PROPERTIES
+from menzely.catalog import SOURCED_PROPERTIES
 from menzely.render import (
     account_page,
     add_property_page,
@@ -81,6 +81,12 @@ SAMPLE_PROPERTY = {
     "contact": "201000000000",
     "maps": "",
     "starter_card": False,
+    "source_name": "Bayut",
+    "source_url": "https://www.bayut.eg/en/property/details-504558375.html",
+    "source_ref": "N_1427",
+    "source_published": "9 ديسمبر 2026",
+    "source_checked": "11 ديسمبر 2026",
+    "image_is_illustrative": True,
 }
 
 
@@ -96,7 +102,7 @@ class RenderingTests(unittest.TestCase):
 
     def test_unknown_price_is_labelled_without_contact_for_price(self):
         card = property_card(SAMPLE_PROPERTY)
-        self.assertIn("السعر غير مُعلن", card)
+        self.assertIn("راجع تفاصيل الإعلان", card)
         self.assertNotIn("السعر عند التواصل", card)
         self.assertNotIn("تواصل لمعرفة السعر", card)
 
@@ -111,6 +117,15 @@ class RenderingTests(unittest.TestCase):
         self.assertIn("assets/css/site.css", detail)
         self.assertIn("assets/js/site.js", detail)
         self.assertIn("MZ-", detail)
+        self.assertIn("source-panel", detail)
+        self.assertIn("راجع الإعلان الأصلي", detail)
+        self.assertIn("الصورة المعروضة توضيحية", detail)
+
+    def test_sourced_card_shows_source_name_and_image_disclosure(self):
+        card = property_card(SOURCED_PROPERTIES[0])
+        self.assertIn("المصدر: Bayut", card)
+        self.assertIn("صورة توضيحية", card)
+        self.assertIn("6,700,000 جنيه", card)
 
     def test_account_page_includes_firebase(self):
         page = account_page()
