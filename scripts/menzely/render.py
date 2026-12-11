@@ -136,7 +136,8 @@ def property_card(post: dict) -> str:
     meta = [post.get("area", ""), post.get("rooms", ""), post.get("baths", "")]
     meta_html = "".join(f"<span>{esc(item)}</span>" for item in meta if item)
     country_en = {"مصر": "Egypt", "الإمارات": "UAE", "السعودية": "Saudi Arabia", "قطر": "Qatar"}.get(country, country)
-    # Source metadata remains in the private catalogue only; never expose competitors on customer cards.
+    # Source metadata remains internal for search/audit only; never display competitors on customer cards.
+    source_name = post.get("source_name") or ""
     source_line = ""
     return f"""<article class="property-card" data-property-card data-property-id="{esc(ident)}" data-property-code="{esc(code)}" data-country="{esc(country_code)}" data-category="{esc(category)}" data-search="{esc(' '.join([title,title_en,location,country,category,code,source_name]))}">
 <div class="property-image">{image}{image_note}<span class="property-status">{esc(status)}</span>
