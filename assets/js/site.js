@@ -411,6 +411,8 @@
     const propertyTitle = form.dataset.propertyTitle || "";
     const sellerPhone = normalizePhone(form.dataset.sellerPhone || "");
     const fallbackPhone = normalizePhone(form.dataset.fallbackPhone || "");
+    const sourceName = form.dataset.sourceName || "";
+    const sourceRef = form.dataset.sourceRef || "";
 
     if (buyerPhone.length < 8 || buyerPhone.length > 15) {
       showMessage(feedback, "اكتب رقم هاتف صحيحًا للمتابعة.", "error");
@@ -443,8 +445,10 @@
         "عنوان العقار: " + propertyTitle,
         "رقم متابعة الطلب: " + lead.leadCode,
         "اسم العميل: " + buyerName,
-        "هاتف العميل: " + buyerPhone
-      ].join("\n");
+        "هاتف العميل: " + buyerPhone,
+        sourceName ? "المصدر الأصلي: " + sourceName : "",
+        sourceRef ? "مرجع الإعلان الأصلي: " + sourceRef : ""
+      ].filter(Boolean).join("\n");
       const destination = sellerPhone || fallbackPhone;
       if (!destination) throw new Error("رقم واتساب التواصل غير مضبوط.");
       showMessage(feedback, "تم تسجيل طلبك برقم " + lead.leadCode + "، جارٍ فتح واتساب.", "success");
