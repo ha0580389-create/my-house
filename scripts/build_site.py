@@ -25,16 +25,18 @@ def load_catalogue() -> tuple[list[dict], str]:
 
     merged: list[dict] = []
     seen = set()
+    # Place current sourced market offers first so new visitors can discover them.
+    # Owner-published Blogger posts are retained and appended; no source posts are deleted.
+    for post in SOURCED_PROPERTIES:
+        key = str(post.get("slug") or post.get("id") or post.get("title") or "").strip().lower()
+        if key and key not in seen:
+            merged.append(dict(post))
+            seen.add(key)
+
     for post in live_posts:
         key = str(post.get("slug") or post.get("id") or post.get("title") or "").strip().lower()
         if key and key not in seen:
             merged.append(post)
-            seen.add(key)
-
-    for post in SOURCED_PROPERTIES:
-        key = str(post["slug"]).strip().lower()
-        if key not in seen:
-            merged.append(dict(post))
             seen.add(key)
 
     return merged, warning
