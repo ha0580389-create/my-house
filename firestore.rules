@@ -78,17 +78,14 @@ service cloud.firestore {
         && request.resource.data.leadId == leadId
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.leadCode is string
-        && request.resource.data.leadCode.matches('^LD-[A-Z0-9]{8}
-  }
-}
-)
+        && request.resource.data.leadCode is string
+        && request.resource.data.leadCode.size() == 11
+        && request.resource.data.leadCode.matches('LD-[A-Z0-9]{8}')
         && request.resource.data.propertyId is string
         && request.resource.data.propertyId.size() > 0
         && request.resource.data.propertyCode is string
-        && request.resource.data.propertyCode.matches('^MZ-[A-F0-9]{8}
-  }
-}
-)
+        && request.resource.data.propertyCode.size() == 11
+        && request.resource.data.propertyCode.matches('MZ-[A-F0-9]{8}')
         && request.resource.data.propertyTitle is string
         && request.resource.data.propertyTitle.size() > 0
         && request.resource.data.buyerName is string
