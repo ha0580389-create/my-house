@@ -175,6 +175,7 @@ def property_page(post: dict) -> str:
 <form id="property-lead-form" class="lead-form" data-property-id="{esc(post.get('id') or slug)}" data-property-code="{esc(code)}" data-property-title="{esc(title)}" data-seller-phone="{esc(seller_phone)}" data-fallback-phone="201016961083">
 <div class="form-field"><label for="buyer-name" data-ar="اسم العميل" data-en="Your name">اسم العميل</label><input id="buyer-name" name="buyerName" type="text" maxlength="80" required autocomplete="name" placeholder="الاسم بالكامل"></div>
 <div class="form-field"><label for="buyer-phone" data-ar="رقم هاتف العميل" data-en="Your phone number">رقم هاتف العميل</label><input id="buyer-phone" name="buyerPhone" type="tel" inputmode="tel" maxlength="20" required autocomplete="tel" placeholder="01xxxxxxxxx"></div>
+<label class="consent-line"><input id="lead-consent" type="checkbox" required><span data-ar="أوافق على إرسال اسمي ورقم هاتفي إلى منزلي لتسجيل الطلب ومتابعته." data-en="I agree to share my name and phone with Menzely to register and follow up this request.">أوافق على إرسال اسمي ورقم هاتفي إلى منزلي لتسجيل الطلب ومتابعته.</span></label>
 <button class="button-gold lead-submit" type="submit" data-ar="تسجيل الطلب والمتابعة عبر واتساب" data-en="Save request and continue to WhatsApp">تسجيل الطلب والمتابعة عبر واتساب</button>
 <div id="lead-feedback" class="auth-message" role="status" aria-live="polite"></div>
 </form></section>"""
