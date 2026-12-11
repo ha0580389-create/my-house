@@ -1,13 +1,20 @@
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from menzely.feed import extract_field, infer_category, normalize_price
+from menzely.feed import extract_field, infer_category, normalize_price, property_code
 from menzely.catalog import STARTER_PROPERTIES
-from menzely.render import property_card, property_page
+from menzely.render import (
+    account_page,
+    add_property_page,
+    generate_site,
+    property_card,
+    property_page,
+)
 
 
 class FeedParsingTests(unittest.TestCase):
@@ -15,9 +22,16 @@ class FeedParsingTests(unittest.TestCase):
         text = "النوع: فيلا\nالسعر: 12,500,000 جنيه\nالمساحة: 400 متر"
         self.assertEqual(normalize_price(text), "12,500,000 جنيه")
 
+    def test_price_value_on_following_line(self):
+        text = "النوع: شقة\nالسعر:\n8,750,000 جنيه مصري\nالمساحة: 200 متر"
+        self.assertEqual(normalize_price(text), "8,750,000 جنيه مصري")
+
     def test_price_without_colon(self):
         text = "السعر 8,750,000 جنيه مصري\nالمنطقة: الشيخ زايد"
         self.assertEqual(normalize_price(text), "8,750,000 جنيه مصري")
+
+    def test_missing_price_is_not_invented(self):
+        self.assertEqual(normalize_price("شقة في القاهرة الجديدة\nالمساحة: 150 متر"), "")
 
     def test_category_inference(self):
         self.assertEqual(infer_category("فيلا للبيع", "فيلا", [], ""), "فلل")
@@ -26,25 +40,66 @@ class FeedParsingTests(unittest.TestCase):
     def test_fields(self):
         self.assertEqual(extract_field("المساحة: 250 متر\nالغرف: 3", ["المساحة"]), "250 متر")
 
+    def test_property_reference_is_stable(self):
+        self.assertEqual(property_code("blogger-post-123"), property_code("blogger-post-123"))
+        self.assertTrue(property_code("blogger-post-123").startswith("MZ-"))
+        self.assertEqual(len(property_code("blogger-post-123")), 11)
+
 
 class RenderingTests(unittest.TestCase):
-    def test_card_always_has_visible_price(self):
-        card = property_card(STARTER_PROPERTIES[0])
-        self.assertIn("property-price", card)
-        self.assertIn("السعر عند التواصل", card)
-
-    def test_real_price_is_rendered(self):
+    def test_card_shows_real_price_and_property_code(self):
         post = dict(STARTER_PROPERTIES[0])
         post["price"] = "12,500,000 جنيه"
         card = property_card(post)
+        self.assertIn("property-price", card)
         self.assertIn("12,500,000 جنيه", card)
+        self.assertIn("MZ-", card)
+        self.assertIn("data-favorite", card)
+
+    def test_unknown_price_is_labelled_without_contact_for_price(self):
+        card = property_card(STARTER_PROPERTIES[0])
+        self.assertIn("السعر غير مُعلن", card)
+        self.assertNotIn("السعر عند التواصل", card)
+        self.assertNotIn("تواصل لمعرفة السعر", card)
+
+    def test_detail_page_uses_shared_assets_and_lead_form(self):
+        post = dict(STARTER_PROPERTIES[0])
+        post["price"] = "12,500,000 جنيه"
         detail = property_page(post)
         self.assertIn("12,500,000 جنيه", detail)
+        self.assertIn('id="property-lead-form"', detail)
+        self.assertIn("firebase-client.js", detail)
+        self.assertIn("assets/css/site.css", detail)
+        self.assertIn("assets/js/site.js", detail)
+        self.assertIn("MZ-", detail)
 
-    def test_card_uses_stable_property_identifier(self):
-        card = property_card(STARTER_PROPERTIES[0])
-        self.assertIn('data-property-card', card)
-        self.assertIn('data-property-id="villa-zayed-card"', card)
+    def test_account_page_includes_firebase(self):
+        page = account_page()
+        self.assertIn("firebase-client.js", page)
+        self.assertIn('id="login-form"', page)
+        self.assertIn('id="register-form"', page)
+        self.assertIn('id="reset-password"', page)
+
+    def test_add_property_has_structured_form_and_whatsapp_button(self):
+        page = add_property_page()
+        self.assertIn('id="add-property-form"', page)
+        self.assertIn('class="whatsapp-float"', page)
+        self.assertIn('id="owner-property-price"', page)
+        self.assertIn("firebase-client.js", page) is False
+
+    def test_generated_detail_page_has_same_site_template(self):
+        post = dict(STARTER_PROPERTIES[0])
+        post["price"] = "5,000,000 جنيه"
+        with tempfile.TemporaryDirectory() as directory:
+            generate_site([post], directory)
+            root = Path(directory)
+            home = (root / "index.html").read_text(encoding="utf-8")
+            detail = (root / "properties" / (post["slug"] + ".html")).read_text(encoding="utf-8")
+            self.assertIn("assets/css/site.css", home)
+            self.assertIn("assets/css/site.css", detail)
+            self.assertIn("assets/js/site.js", home)
+            self.assertIn("assets/js/site.js", detail)
+            self.assertIn("5,000,000 جنيه", detail)
 
 
 if __name__ == "__main__":
