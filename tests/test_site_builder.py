@@ -68,6 +68,7 @@ class RenderingTests(unittest.TestCase):
         detail = property_page(post)
         self.assertIn("12,500,000 جنيه", detail)
         self.assertIn('id="property-lead-form"', detail)
+        self.assertIn("lead-consent", detail)
         self.assertIn("firebase-client.js", detail)
         self.assertIn("assets/css/site.css", detail)
         self.assertIn("assets/js/site.js", detail)
