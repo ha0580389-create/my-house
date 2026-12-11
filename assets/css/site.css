@@ -156,3 +156,6 @@ img{max-width:100%;display:block}
 .whatsapp-float{position:fixed;right:max(16px,calc((100vw - 560px)/2 + 16px));bottom:92px;z-index:90;display:flex;align-items:center;gap:8px;padding:10px 14px;border:2px solid #fff;border-radius:999px;background:#1fa855;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.2);font-size:11px;font-weight:900}
 .whatsapp-float svg{width:25px;height:25px}
 @media(max-width:390px){.form-grid{grid-template-columns:1fr}.form-wide{grid-column:auto}.whatsapp-float{right:12px;bottom:88px;padding:9px 12px}}
+
+.consent-line{display:flex;align-items:flex-start;gap:8px;color:#64748b;font-size:10px;line-height:1.8}
+.consent-line input{flex:0 0 auto;margin-top:3px;accent-color:var(--navy)}
