@@ -32,6 +32,12 @@ jobs:
           python-version: "3.12"
       - name: Test site builder
         run: python -m unittest discover -s tests -v
+      - name: Validate JavaScript syntax
+        run: |
+          node --check assets/js/site.js
+          node --check firebase-client.js
+      - name: Compile Python modules
+        run: python -m compileall -q scripts tests
       - name: Build static SEO pages from Blogger
         run: python scripts/build_site.py
       - name: Setup Pages
