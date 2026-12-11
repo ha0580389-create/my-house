@@ -222,6 +222,7 @@
         showMessage(feedback,
           (language === "en" ? "Signed in as " : "تم تسجيل الدخول بنجاح باسم ") + (user.displayName || user.email || ""),
           "success");
+        window.setTimeout(() => { window.location.assign("https://ha0580389-create.github.io/my-house/"); }, 650);
       } else {
         if (api.currentUser()) {
           await refreshAccountView(api, api.currentUser());
@@ -246,7 +247,8 @@
         if (result && result.profileSaved === false) {
           showMessage(feedback, "تم إنشاء حساب الدخول، لكن تعذر حفظ الملف الشخصي. افتح ضبط الحساب واحفظ بياناتك مرة أخرى.", "error");
         } else {
-          showMessage(feedback, language === "en" ? "Your account has been created." : "تم إنشاء حسابك بنجاح، وفتحنا صفحة حسابك.", "success");
+          showMessage(feedback, language === "en" ? "Your account has been created." : "تم إنشاء حسابك بنجاح، جارٍ تحويلك للرئيسية.", "success");
+          window.setTimeout(() => { window.location.assign("https://ha0580389-create.github.io/my-house/"); }, 650);
         }
       }
     } catch (error) {
