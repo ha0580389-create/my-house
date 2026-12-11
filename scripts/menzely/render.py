@@ -92,14 +92,14 @@ def page(title: str, description: str, path: str, body: str, page_id: str = "", 
 <link rel="icon" href="{BASE}/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{BASE}/assets/css/site.css?v=20261211.10">
+<link rel="stylesheet" href="{BASE}/assets/css/site.css?v=20261211.11">
 {schema}</head><body data-page="{esc(page_id)}"><div class="site-shell">
 {header()}{body}
 <footer class="site-footer">© {datetime.now().year} منزلي · <a href="{BASE}/privacy.html" data-ar="الخصوصية" data-en="Privacy">الخصوصية</a> · <a href="{BASE}/contact.html" data-ar="تواصل معنا" data-en="Contact">تواصل معنا</a></footer>
 {bottom_nav(active)}
 </div>
-{"<script type='module' src='"+BASE+"/firebase-client.js?v=20261211.10'></script>" if include_firebase else ""}
-<script defer src="{BASE}/assets/js/site.js?v=20261211.10"></script>
+{"<script type='module' src='"+BASE+"/firebase-client.js?v=20261211.11'></script>" if include_firebase else ""}
+<script defer src="{BASE}/assets/js/site.js?v=20261211.11"></script>
 </body></html>"""
 
 
@@ -136,14 +136,8 @@ def property_card(post: dict) -> str:
     meta = [post.get("area", ""), post.get("rooms", ""), post.get("baths", "")]
     meta_html = "".join(f"<span>{esc(item)}</span>" for item in meta if item)
     country_en = {"مصر": "Egypt", "الإمارات": "UAE", "السعودية": "Saudi Arabia", "قطر": "Qatar"}.get(country, country)
-    source_name = post.get("source_name") or ""
-    source_url = post.get("source_url") or ""
-    source_line = (
-        f'<a class="property-source" href="{esc(source_url)}" target="_blank" rel="noopener noreferrer">المصدر: {esc(source_name)} · الإعلان الأصلي ↗</a>'
-        if source_name and source_url else (
-            f'<div class="property-source">المصدر: {esc(source_name)}</div>' if source_name else ""
-        )
-    )
+    # Source metadata remains in the private catalogue only; never expose competitors on customer cards.
+    source_line = ""
     return f"""<article class="property-card" data-property-card data-property-id="{esc(ident)}" data-property-code="{esc(code)}" data-country="{esc(country_code)}" data-category="{esc(category)}" data-search="{esc(' '.join([title,title_en,location,country,category,code,source_name]))}">
 <div class="property-image">{image}{image_note}<span class="property-status">{esc(status)}</span>
 <button type="button" class="favorite-button" data-favorite aria-label="أضف إلى المفضلة" aria-pressed="false">{icon("heart")}</button></div>
@@ -181,33 +175,19 @@ def property_page(post: dict) -> str:
         ("الغرف", post.get("rooms", "")),
         ("الحمامات", post.get("baths", "")),
         ("الحالة", post.get("status", "")),
-        ("مرجع المصدر", post.get("source_ref", "")),
     ]
     fields_html = "".join(f'<div class="detail-field"><b>{esc(label)}</b>{esc(value)}</div>' for label, value in fields if value)
     description = post.get("description") or "لا يوجد وصف إضافي منشور لهذا العقار."
     seller_phone = normalize_phone(post.get("contact") or "")
     map_url = post.get("maps") or ""
     map_link = f'<a class="button-dark" href="{esc(map_url)}" target="_blank" rel="noopener">عرض الموقع على الخريطة</a>' if map_url.startswith("https://") else ""
-    source_name = post.get("source_name") or "المعلن"
-    source_url = post.get("source_url") or ""
-    source_ref = post.get("source_ref") or ""
-    source_published = post.get("source_published") or ""
-    source_checked = post.get("source_checked") or ""
-    source_note = post.get("source_note") or ""
+    # External source references stay internal and are not displayed to visitors.
     source_panel = ""
-    if source_url:
-        source_panel = f"""<section class="source-panel">
-<div class="source-panel-head"><strong>مصدر الإعلان: {esc(source_name)}</strong><span>مرجع المصدر: {esc(source_ref)}</span></div>
-<p>البيانات والسعر معاد صياغتهما من الإعلان الأصلي. تاريخ النشر أو التحديث بالمصدر: {esc(source_published)}. تاريخ رصد منزلي: {esc(source_checked)}.</p>
-{f'<p>{esc(source_note)}</p>' if source_note else ''}
-<a class="source-link" href="{esc(source_url)}" target="_blank" rel="noopener noreferrer">راجع الإعلان الأصلي وتحقق من التوافر والسعر</a>
-<p class="source-disclaimer">منزلي يستقبل استفسارك كقناة تسويق وإحالة، وليس هو البائع أو مالك الوحدة. رقم واتساب منزلي لا يمثل رقم صاحب الإعلان.</p>
-</section>"""
 
     lead_form = f"""<section class="lead-panel" id="lead-request">
 <h2 data-ar="استفسر عن العقار من منزلي" data-en="Ask Menzely about this property">استفسر عن العقار من منزلي</h2>
 <p data-ar="أرسل اسمك ورقمك إلى فريق منزلي. نسجل الطلب ثم نفتح واتساب على رقم منزلي لمتابعة طلبك وتوجيهك إلى مصدر الإعلان." data-en="Share your name and phone with Menzely. We register your request, then open WhatsApp to follow up and direct you to the original source.">أرسل اسمك ورقمك إلى فريق منزلي. نسجل الطلب ثم نفتح واتساب على رقم منزلي لمتابعة طلبك وتوجيهك إلى مصدر الإعلان.</p>
-<form id="property-lead-form" class="lead-form" data-property-id="{esc(post.get('id') or slug)}" data-property-code="{esc(code)}" data-property-title="{esc(title)}" data-seller-phone="{esc(seller_phone)}" data-fallback-phone="201016961083" data-source-name="{esc(source_name)}" data-source-ref="{esc(source_ref)}">
+<form id="property-lead-form" class="lead-form" data-property-id="{esc(post.get('id') or slug)}" data-property-code="{esc(code)}" data-property-title="{esc(title)}" data-seller-phone="{esc(seller_phone)}" data-fallback-phone="201016961083">
 <div class="form-field"><label for="buyer-name" data-ar="اسم العميل" data-en="Your name">اسم العميل</label><input id="buyer-name" name="buyerName" type="text" maxlength="80" required autocomplete="name" placeholder="الاسم بالكامل"></div>
 <div class="form-field"><label for="buyer-phone" data-ar="رقم هاتف العميل" data-en="Your phone number">رقم هاتف العميل</label><input id="buyer-phone" name="buyerPhone" type="tel" inputmode="tel" maxlength="20" required autocomplete="tel" placeholder="01xxxxxxxxx"></div>
 <label class="consent-line"><input id="lead-consent" type="checkbox" required><span data-ar="أوافق على إرسال اسمي ورقم هاتفي إلى منزلي لتسجيل الطلب ومتابعته." data-en="I agree to share my name and phone with Menzely to register and follow up this request.">أوافق على إرسال اسمي ورقم هاتفي إلى منزلي لتسجيل الطلب ومتابعته.</span></label>
@@ -256,7 +236,7 @@ def home_page(posts: list[dict]) -> str:
         f'<a class="category-button" href="{BASE}/{href}"><span class="category-icon">{icon(svg)}</span><span data-ar="{ar}" data-en="{en}">{ar}</span></a>'
         for ar, en, href, svg in categories
     )
-    hero_image = "https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1200&q=88"
+    hero_image = "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1400&q=88"
     body = f"""<main class="home-main">
 <section class="home-hero">
 <img src="{hero_image}" alt="منزل عصري" onerror="this.style.display='none'">
@@ -269,10 +249,11 @@ def home_page(posts: list[dict]) -> str:
 <button type="button" class="search-button" data-action="filter" aria-label="بحث">{icon("search")}</button>
 </div></div>
 </section>
+<section class="home-trust-strip"><div><strong>{len(posts)}</strong><span data-ar="عقار معروض" data-en="Listed properties">عقار معروض</span></div><div><strong>24/7</strong><span data-ar="استقبال الاستفسارات" data-en="Inquiry support">استقبال الاستفسارات</span></div><div><strong>منزلي</strong><span data-ar="منصة عقارية مستقلة" data-en="Independent property platform">منصة عقارية مستقلة</span></div></section>
 <section class="category-section"><div class="category-row">{category_html}</div></section>
 <section class="section compact home-listings"><div class="section-heading"><div><h2 data-ar="أحدث العقارات" data-en="Latest properties">أحدث العقارات</h2></div><a class="view-all" href="{BASE}/properties.html" data-ar="عرض الكل ←" data-en="View all →">عرض الكل ←</a></div>
 <p id="listing-count" class="result-count">{len(posts)} عقارات</p><div class="property-grid">{cards}</div></section>
-<section class="market-sources section"><div class="section-heading"><div><h2 data-ar="تصفح إعلانات السوق من مصدرها" data-en="Browse market listings at their source">تصفح إعلانات السوق من مصدرها</h2><p data-ar="افتح الإعلان الأصلي وتأكد من التفاصيل مباشرة." data-en="Open the original listing and verify details directly.">افتح الإعلان الأصلي وتأكد من التفاصيل مباشرة.</p></div></div><div class="market-source-grid"><a href="https://www.dubizzle.com.eg/properties/" target="_blank" rel="noopener noreferrer"><strong>دوبيزل مصر (OLX)</strong><span>عقارات للبيع والإيجار</span><small>تصفح المصدر ←</small></a><a href="https://www.propertyfinder.eg/en/buy/properties-for-sale.html" target="_blank" rel="noopener noreferrer"><strong>Property Finder</strong><span>عقارات للبيع في مصر</span><small>تصفح المصدر ←</small></a><a href="https://aqarmap.com.eg/" target="_blank" rel="noopener noreferrer"><strong>عقارماب</strong><span>بحث عن عقارات للبيع والإيجار</span><small>تصفح المصدر ←</small></a><a href="https://www.bayut.eg/en/" target="_blank" rel="noopener noreferrer"><strong>Bayut Egypt</strong><span>شقق وفلل للبيع والإيجار</span><small>تصفح المصدر ←</small></a><a href="https://novaterraegypt.com/ar/" target="_blank" rel="noopener noreferrer"><strong>Nova Terra</strong><span>عقارات ريسيل في الشيخ زايد</span><small>تصفح المصدر ←</small></a><a href="https://www.emlikk.com/" target="_blank" rel="noopener noreferrer"><strong>اِملِك</strong><span>إعلانات عقارية موثقة من الناشرين</span><small>تصفح المصدر ←</small></a></div><p class="market-source-note">بيانات كل وحدة مرتبطة بصفحة مصدرها. الصور التوضيحية ليست صور الوحدة الفعلية.</p></section>
+
 </main>"""
     schema = {"@context": "https://schema.org", "@type": "WebSite", "name": "منزلي", "url": BASE + "/", "inLanguage": "ar-EG"}
     return page("منزلي | عقارات للبيع والإيجار", "تصفح العقارات وابحث حسب المنطقة والنوع والدولة.", "", body, active="home", jsonld=schema)
@@ -280,7 +261,8 @@ def home_page(posts: list[dict]) -> str:
 
 def account_page() -> str:
     body = """<main class="account-card">
-<h1 data-ar="حسابك في منزلي" data-en="Your Menzely account">حسابك في منزلي</h1>
+<div class="account-brand-panel"><span class="account-brand-mark">⌂</span><div><strong>منزلي</strong><small data-ar="كل عقارك في مكان واحد" data-en="Your property world in one place">كل عقارك في مكان واحد</small></div></div>
+<h1 data-ar="مرحبًا بعودتك" data-en="Welcome back">مرحبًا بعودتك</h1>
 <p data-ar="سجّل الدخول لإدارة بياناتك وطلباتك." data-en="Sign in to manage your profile and requests.">سجّل الدخول لإدارة بياناتك وطلباتك.</p>
 <div id="auth-entry">
 <div class="auth-tabs"><button id="auth-login-tab" class="active-login" type="button" data-ar="تسجيل الدخول" data-en="Log in">تسجيل الدخول</button><button id="auth-register-tab" type="button" data-ar="إنشاء حساب" data-en="Create account">إنشاء حساب</button></div>
